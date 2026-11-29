@@ -5,15 +5,15 @@
     "url": "https://github.com/vitaedotai"
   },
   "metadata": {
-    "description": "Recruit with Vitae: connect your workspace and use eleven skills for app guidance, intake, sourcing, screening, outreach, interviews, and presentations.",
-    "version": "0.3.0"
+    "description": "Recruit with Vitae: connect your workspace and use the Vitae skill to find records, prepare drafts, and handle approvals.",
+    "version": "0.4.0"
   },
   "plugins": [
     {
       "name": "vitae",
       "source": "./",
-      "description": "Recruit with Vitae: connect your workspace and use eleven skills for app guidance, intake, sourcing, screening, outreach, interviews, and presentations.",
-      "version": "0.3.0"
+      "description": "Recruit with Vitae: connect your workspace and use the Vitae skill to find records, prepare drafts, and handle approvals.",
+      "version": "0.4.0"
     }
   ]
 }

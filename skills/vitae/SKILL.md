@@ -3,7 +3,7 @@ name: vitae
 description: "Operate Vitae through its hosted MCP connector: find ATS candidates and jobs, inspect pipelines, prepare drafts, and handle pending approvals. Use for work in a Vitae workspace, not generic recruiting copywriting."
 license: MIT
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Vitae
@@ -12,23 +12,11 @@ Connect to `https://mcp.vitae.ai/mcp` using Streamable HTTP and the client's OAu
 
 ## List Vitae assistant skills
 
-When a user asks which Vitae plugin skills or recruiting workflows are available, describe the bundled assistant skills below. This is a package question: do not call `search_skills` or another candidate/job competency lookup to answer it. `search_skills` searches professional competencies such as TypeScript, Python, sales, or interviewing for candidate profiles; those values are not installed assistant skills.
+When a user asks which Vitae plugin skills or recruiting workflows are available, answer from this package, not from a tool. This is a package question: do not call `search_skills` or another candidate/job competency lookup to answer it. `search_skills` searches professional competencies such as TypeScript, Python, sales, or interviewing for candidate profiles; those values are not installed assistant skills.
 
-The complete Vitae plugin bundles:
+This Vitae plugin contains one skill, `vitae`: connect, get oriented, find records, prepare changes, and handle approvals.
 
-- `vitae`: connect, get oriented, find records, prepare changes, and handle approvals.
-- `job-intake`: agree the role brief and outstanding questions.
-- `job-ad-anonymity`: check an advert for client names, people and contact details before it is published.
-- `hiring-scorecard`: define job-related evidence criteria and anchored ratings.
-- `sourcing-strategy`: plan queries, channels, and a measurable search.
-- `candidate-screening`: compare recorded evidence with the role criteria for recruiter review.
-- `candidate-outreach`: draft factual, personalized outreach and follow-ups.
-- `interview-invitation`: draft invitations and rescheduling messages from confirmed details.
-- `interview-kit`: prepare structured questions and assessment guidance.
-- `candidate-presentation`: prepare factual shortlists and client presentations.
-- `recruitment-workflow`: coordinate the assignment and choose the next specialist skill.
-
-Individual skill installs may contain a subset. Report the skills actually available in the current client, and distinguish the full bundle from that subset. Repository engineering skills such as `typescript-expert` are for building software and are not part of the Vitae recruiting plugin.
+The recruiter workflows (`job-intake`, `job-ad-anonymity`, `hiring-scorecard`, `sourcing-strategy`, `candidate-screening`, `candidate-outreach`, `interview-invitation`, `interview-kit`, `candidate-presentation`, and `recruitment-workflow`) are a separate, free skill set at https://github.com/vitaedotai/skills, installed with `bunx skills add vitaedotai/skills`. They are not part of this plugin. Report only the skills actually available in the current client, and do not say the recruiter workflows are installed unless the client lists them. This skill works without them. Repository engineering skills such as `typescript-expert` are for building software and are not Vitae recruiting skills.
 
 ## Establish context
 
@@ -63,7 +51,7 @@ Inspect the live catalog for email-send, calendar-booking, and candidate-present
 
 Never use `run_workflow` or `ask_vitae` as a workaround for an unavailable send or booking capability. A workflow execution can cause external effects: inspect its intended behavior and obtain the required authorization. A successful queue response proves it was queued, not that emails were delivered.
 
-For recruiting methods, use the bundled `recruitment-workflow` coordinator or the relevant specialist: `job-intake`, `job-ad-anonymity`, `hiring-scorecard`, `sourcing-strategy`, `candidate-screening`, `candidate-outreach`, `interview-invitation`, `interview-kit`, or `candidate-presentation`. Drafting can work from supplied context without connecting Vitae. Load only the skill needed for the current task; individual Skills CLI installations may contain only the selected skill. Keep candidate information in the authorized task and workspace; do not place it in public examples, repositories, or telemetry.
+For recruiting methods such as intake, screening, outreach, and interview preparation, use the separate recruiter workflows from https://github.com/vitaedotai/skills when the client has them installed; otherwise suggest that install, or draft from the supplied context and this skill. Drafting can work from supplied context without connecting Vitae. Keep candidate information in the authorized task and workspace; do not place it in public examples, repositories, or telemetry.
 
 ## Report the outcome
 

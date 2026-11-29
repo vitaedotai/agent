@@ -37,16 +37,22 @@ class ValidationTests(unittest.TestCase):
         path.write_text(path.read_text()+' ')
         self.assertTrue(any('digest' in error for error in validate(self.root)))
 
-    def test_missing_bundled_recruiting_skill(self):
-        (self.root/'skills/candidate-outreach/SKILL.md').unlink()
+    def test_missing_vitae_skill(self):
+        (self.root/'skills/vitae/SKILL.md').unlink()
         self.assertTrue(any('catalog' in error for error in validate(self.root)))
 
-    def test_individual_skill_cannot_require_sibling(self):
-        path=self.root/'skills/candidate-outreach/SKILL.md'
-        path.write_text(path.read_text()+'\n[other](../job-intake/SKILL.md)\n')
+    def test_unexpected_extra_skill(self):
+        extra=self.root/'skills/candidate-outreach'
+        extra.mkdir()
+        shutil.copy(self.root/'skills/vitae/SKILL.md',extra/'SKILL.md')
+        self.assertTrue(any('catalog' in error for error in validate(self.root)))
+
+    def test_vitae_skill_cannot_link_outside_its_folder(self):
+        path=self.root/'skills/vitae/SKILL.md'
+        path.write_text(path.read_text()+'\n[other](../../README.md)\n')
         self.assertTrue(any('individual skill' in error for error in validate(self.root)))
 
-    def test_native_plugin_cannot_omit_bundled_skill(self):
+    def test_grok_skills_must_match_catalog(self):
         path=self.root/'.grok-plugin/plugin.json'
         data=json.loads(path.read_text()); data['skills'].pop()
         path.write_text(json.dumps(data))
@@ -64,7 +70,8 @@ class ValidationTests(unittest.TestCase):
             server=json.loads(archive.read('mcp.json'))['mcpServers']['vitae']
             self.assertEqual(server['extensions']['com.openai']['auth'],{'type':'oauth','client':{'mode':'cimd'}})
             self.assertNotIn('extensions',json.loads((self.root/'mcp.json').read_text())['mcpServers']['vitae'])
-            self.assertEqual(sum(name.endswith('/SKILL.md') for name in names),11)
+            self.assertEqual(sum(name.endswith('/SKILL.md') for name in names),1)
+            self.assertIn('skills/vitae/SKILL.md',names)
             self.assertNotIn('skills/vitae/.env',names)
             self.assertFalse(any(name.startswith('scripts/') for name in names))
 

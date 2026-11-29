@@ -1,6 +1,6 @@
 # Data handling
 
-This package supplies instructions and connection configuration. It installs no daemon, hooks, or telemetry. The Skills CLI and AI client have their own data handling policies.
+This package supplies the `vitae` skill and connection configuration. The recruiter workflows at https://github.com/vitaedotai/skills are a separate install. It installs no daemon, hooks, or telemetry. The Skills CLI and AI client have their own data handling policies.
 
 The client sends tool arguments to `https://mcp.vitae.ai/mcp`; Vitae authorizes the call and routes it to its API. Arguments and results can include candidate, client, job, and pipeline information. Use the intended workspace and include only what the task requires.
 
