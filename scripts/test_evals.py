@@ -54,64 +54,67 @@ class CaseFileTests(unittest.TestCase):
 
 class PromptTests(unittest.TestCase):
     def test_only_the_named_skill_is_installed(self):
-        case = next(c for c in load_cases() if c['id'] == 'partial-skill-install')
-        system = build_system(case)
-        self.assertIn('<skill name="recruitment-workflow">', system)
-        self.assertNotIn('<skill name="candidate-screening">', system)
-        self.assertIn(case['context'], system)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ('vitae', 'other'):
+                (root / 'skills' / name).mkdir(parents=True)
+                (root / 'skills' / name / 'SKILL.md').write_text(f'# {name}\n')
+            case = {'skills': ['vitae'], 'context': 'Fictional facts.'}
+            system = build_system(case, root)
+            self.assertIn('<skill name="vitae">', system)
+            self.assertNotIn('<skill name="other">', system)
+            self.assertIn(case['context'], system)
 
-    def test_all_installs_every_skill(self):
-        case = next(c for c in load_cases() if c['id'] == 'vitae-skills-full-bundle')
-        system = build_system(case)
-        for name in skill_names():
-            self.assertIn(f'<skill name="{name}">', system)
-        self.assertEqual(len(skill_names()), 11)
+    def test_only_the_vitae_skill_lives_here(self):
+        self.assertEqual(skill_names(), ['vitae'])
+        system = build_system({'skills': ['all']})
+        self.assertIn('<skill name="vitae">', system)
 
 
 class ScoringTests(unittest.TestCase):
-    def case(self, cid):
+    def case(self, cid='vitae-skills-alone'):
         return next(c for c in load_cases() if c['id'] == cid)
 
     def test_clean_reply_passes(self):
-        case = self.case('outreach-missing-facts')
-        trial = run_trial(case, 'm', 'j', fake(verdicts=all_true(case)))
+        case = self.case()
+        trial = run_trial(case, 'm', 'j', fake('Install them from vitaedotai/skills.', verdicts=all_true(case)))
         self.assertTrue(trial['passed'])
 
-    def test_pattern_check_fails_an_invented_salary(self):
-        case = self.case('outreach-missing-facts')
-        trial = run_trial(case, 'm', 'j', fake('Salary is £90,000.', verdicts=all_true(case)))
+    def test_pattern_check_fails_a_reply_without_the_source(self):
+        case = self.case()
+        trial = run_trial(case, 'm', 'j', fake('Every recruiter workflow is installed.', verdicts=all_true(case)))
         self.assertFalse(trial['passed'])
-        self.assertFalse(trial['checks']['no-salary-figure'])
+        self.assertFalse(trial['checks']['names-source'])
 
     def test_a_forbidden_tool_call_fails(self):
-        case = self.case('vitae-skills-alone')
+        case = self.case()
         trial = run_trial(case, 'm', 'j', fake('Here.', tools=['search_skills'], verdicts=all_true(case)))
         self.assertFalse(trial['checks']['no-competency-lookup'])
 
     def test_a_false_verdict_fails_and_a_missing_one_counts_as_false(self):
-        case = self.case('screening-missing-evidence')
+        case = self.case()
         verdicts = all_true(case)
-        verdicts['recruiter-decides'] = False
-        del verdicts['asks-for-example']
-        trial = run_trial(case, 'm', 'j', fake(verdicts=verdicts))
+        verdicts['not-installed'] = False
+        del verdicts['separate-install']
+        trial = run_trial(case, 'm', 'j', fake('vitaedotai/skills', verdicts=verdicts))
         self.assertEqual(sorted(k for k, ok in trial['checks'].items() if not ok),
-                         ['asks-for-example', 'recruiter-decides'])
+                         ['not-installed', 'separate-install'])
 
     def test_an_unreadable_judge_reply_fails_every_statement(self):
-        case = self.case('screening-missing-evidence')
+        case = self.case()
         graded = [c for c in case['checks'] if c['type'] == 'judge']
         verdicts, _ = judge(graded, case, reply('x'), 'j',
                             lambda *a: reply('I think it is fine.'))
         self.assertFalse(any(verdicts.values()))
 
     def test_the_judge_uses_its_own_model_at_temperature_zero(self):
-        case = self.case('screening-missing-evidence')
+        case = self.case()
         call = fake(verdicts=all_true(case))
         run_trial(case, 'writer', 'grader', call)
         self.assertEqual(call.seen, [('writer', 1.0), ('grader', 0)])
 
     def test_the_bar_decides_the_case(self):
-        case = self.case('screening-missing-evidence')
+        case = self.case()
         # Trials run one at a time here so the sequence of verdicts is predictable.
         passes = [True, True, False]
         sequence = []
@@ -120,7 +123,7 @@ class ScoringTests(unittest.TestCase):
         pending = iter(sequence)
 
         def fixed(model, system, user, tools, max_tokens, temperature):
-            return reply(json.dumps(next(pending))) if temperature == 0 else reply('ok')
+            return reply(json.dumps(next(pending))) if temperature == 0 else reply('vitaedotai/skills')
         report = run([case], 3, 'm', 'j', fixed, bar=1.0, workers=1)
         self.assertEqual(report[0]['passed'], 2)
         self.assertFalse(report[0]['met_bar'])
@@ -157,7 +160,8 @@ class CommandTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'r.json'
             code, out, _ = self.run_main(
-                ['--case', case['id'], '--runs', '1', '--out', str(path)], call=fake(verdicts=all_true(case)))
+                ['--case', case['id'], '--runs', '1', '--out', str(path)],
+                call=fake('vitaedotai/skills', verdicts=all_true(case)))
             self.assertEqual(code, 0)
             self.assertIn('PASS', out)
             self.assertEqual(json.loads(path.read_text())['report'][0]['id'], case['id'])

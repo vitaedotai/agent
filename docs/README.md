@@ -4,5 +4,5 @@
 - [Data handling](privacy.md)
 - [Package maintenance](../CONTRIBUTING.md)
 
-- [Recruiting skill authoring](recruiter-authoring.md)
-- [Recruiting behavioral evaluation cases](../evals/recruiting.md)
+- [Behavioral evaluation cases for the `vitae` skill](../evals/recruiting.md)
+- [Recruiter workflow authoring](https://github.com/vitaedotai/skills/blob/main/docs/authoring.md), in vitaedotai/skills

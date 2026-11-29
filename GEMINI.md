@@ -1,3 +1,3 @@
 # Vitae
 
-For connected Vitae tasks, read [the operating skill](skills/vitae/SKILL.md). For recruiting drafts, read [the workflow coordinator](skills/recruitment-workflow/SKILL.md) or the relevant specialist listed in [the catalog](catalog.json). Load only the skill needed for the task. All eleven skills are bundled. Recruiting drafts can use supplied context without an account; connected actions use `https://mcp.vitae.ai/mcp` and OAuth.
+For connected Vitae tasks, read [the operating skill](skills/vitae/SKILL.md). It is the only skill in this extension. The recruiter workflows (intake, screening, outreach, interviews, presentations) are a separate free skill set at https://github.com/vitaedotai/skills, installed with `bunx skills add vitaedotai/skills`; do not say they are installed unless the client lists them. Connected actions use `https://mcp.vitae.ai/mcp` and OAuth.

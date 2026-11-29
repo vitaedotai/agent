@@ -7,7 +7,7 @@ saved or booked: the cases are fictional and the stub tools do nothing.
 
   ANTHROPIC_API_KEY=... python3 scripts/run_evals.py --dry-run     # plan and call count, no calls
   ANTHROPIC_API_KEY=... python3 scripts/run_evals.py               # all cases, 3 runs each
-  ANTHROPIC_API_KEY=... python3 scripts/run_evals.py --case outreach-missing-facts --runs 5
+  ANTHROPIC_API_KEY=... python3 scripts/run_evals.py --case vitae-skills-alone --runs 5
 
 Exit code 0 when every case meets the bar, 1 when one does not, 2 on a usage error.
 Replies are written to evals/results/ (untracked): read the failures, and some passes,
