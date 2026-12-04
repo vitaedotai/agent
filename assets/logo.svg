@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800" role="img" aria-labelledby="t">
+  <title id="t">Vitae</title>
+  <rect width="800" height="800" fill="#000"/>
+  <g transform="translate(-2 -11)" fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <!-- long left arm of the V -->
+    <line x1="203" y1="247" x2="412" y2="577" stroke-width="88" fill="none"/>
+    <!-- top bar, cut on the same slant as the arm -->
+    <path d="M270 211H478a32 32 0 0 1 0 64H318Z" stroke-width="16"/>
+    <!-- short right arm, notched around the dot -->
+    <line x1="568" y1="336" x2="472" y2="480" stroke-width="88" fill="none"/>
+    <circle cx="593" cy="242" r="64" fill="#000" stroke="none"/>
+    <circle cx="593" cy="242" r="46" stroke="none"/>
+  </g>
+</svg>

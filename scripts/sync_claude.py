@@ -12,9 +12,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = 'claude'
-FILES = {'.claude-plugin/plugin.json': '.claude-plugin/plugin.json', '.mcp.json': '.mcp.json', 'LICENSE.txt': 'LICENSE'}
+FILES = {'.claude-plugin/plugin.json': '.claude-plugin/plugin.json', '.claude-plugin/icon.png': '.claude-plugin/icon.png', '.mcp.json': '.mcp.json', 'LICENSE.txt': 'LICENSE'}
 TREES = ['skills/vitae']
-ALLOWED = {'.md', '.txt', '.json', '.yaml', '.yml'}
+ALLOWED = {'.md', '.txt', '.json', '.yaml', '.yml', '.png'}
 README = 'claude/README.md'
 
 
