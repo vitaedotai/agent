@@ -42,6 +42,10 @@ class ValidationTests(unittest.TestCase):
         path.write_text(path.read_text()+' ')
         self.assertTrue(any('out of date' in error for error in validate(self.root)))
 
+    def test_claude_folder_carries_icon(self):
+        (self.root/'claude/.claude-plugin/icon.png').unlink()
+        self.assertTrue(any('icon.png' in error for error in validate(self.root)))
+
     def test_claude_folder_refuses_scripts(self):
         (self.root/'claude/helper.py').write_text('print(1)')
         errors=validate(self.root)
