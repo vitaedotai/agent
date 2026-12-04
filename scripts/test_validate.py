@@ -46,6 +46,21 @@ class ValidationTests(unittest.TestCase):
         (self.root/'claude/.claude-plugin/icon.png').unlink()
         self.assertTrue(any('icon.png' in error for error in validate(self.root)))
 
+    def test_claude_folder_uses_directory_profile_without_scoring_tools(self):
+        folder=self.root/'claude'
+        url=json.loads((folder/'.mcp.json').read_text())['mcpServers']['vitae']['url']
+        self.assertEqual(url,'https://mcp.vitae.ai/mcp?profile=directory&uiHost=claude')
+        names=[t['name'] for t in json.loads((folder/'skills/vitae/references/tools.json').read_text())['tools']]
+        self.assertNotIn('get_best_matches',names)
+        self.assertNotIn('count_matches',names)
+        text=(folder/'skills/vitae/SKILL.md').read_text()
+        self.assertNotIn('get_best_matches',text)
+
+    def test_claude_folder_refuses_scoring_wording(self):
+        path=self.root/'claude/README.md'
+        path.write_text(path.read_text()+'\nRanks candidates by score.\n')
+        self.assertTrue(any('scoring, ranking or screening' in error for error in validate(self.root)))
+
     def test_claude_folder_refuses_scripts(self):
         (self.root/'claude/helper.py').write_text('print(1)')
         errors=validate(self.root)
