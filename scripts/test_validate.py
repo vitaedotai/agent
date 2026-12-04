@@ -37,6 +37,17 @@ class ValidationTests(unittest.TestCase):
         path.write_text(path.read_text()+' ')
         self.assertTrue(any('digest' in error for error in validate(self.root)))
 
+    def test_claude_folder_drift(self):
+        path=self.root/'claude/.mcp.json'
+        path.write_text(path.read_text()+' ')
+        self.assertTrue(any('out of date' in error for error in validate(self.root)))
+
+    def test_claude_folder_refuses_scripts(self):
+        (self.root/'claude/helper.py').write_text('print(1)')
+        errors=validate(self.root)
+        self.assertTrue(any('not generated' in error for error in errors))
+        self.assertTrue(any('refuses' in error for error in errors))
+
     def test_missing_vitae_skill(self):
         (self.root/'skills/vitae/SKILL.md').unlink()
         self.assertTrue(any('catalog' in error for error in validate(self.root)))

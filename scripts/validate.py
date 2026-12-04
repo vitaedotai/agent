@@ -6,6 +6,7 @@ import re
 import sys
 from jsonschema import validators, FormatChecker
 from skill_format import validate_skill, validate_links
+from sync_claude import check as check_claude
 
 ROOT=Path(__file__).resolve().parents[1]
 MANIFESTS=['plugin.json','mcp.json','.mcp.json','server.json','gemini-extension.json',
@@ -99,6 +100,7 @@ def validate(root=ROOT):
             errors.append('invalid public tool snapshot')
         for tool in tools:
             validators.validator_for(tool['inputSchema']).check_schema(tool['inputSchema'])
+        errors.extend(check_claude(root))
         errors.extend(validate_links(root))
     except (OSError,ValueError,KeyError,TypeError,IndexError) as exc:
         errors.append(f'invalid package: {exc}')
