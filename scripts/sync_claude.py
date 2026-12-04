@@ -5,10 +5,13 @@ organization that is not Verified. This repository also holds scripts, so the
 Claude plugin is submitted from claude/ instead of the repository root. The
 folder is generated from the root files so it cannot drift.
 """
-import filecmp
+import json
 from pathlib import Path
+import re
 import shutil
 import sys
+
+from refresh_tools import render
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = 'claude'
@@ -17,14 +20,56 @@ TREES = ['skills/vitae']
 ALLOWED = {'.md', '.txt', '.json', '.yaml', '.yml', '.png'}
 README = 'claude/README.md'
 
+# The Claude listing connects to the directory profile of the hosted connector, which omits
+# every candidate scoring, ranking and screening tool (the directory refuses those). This list
+# mirrors MCP_DIRECTORY_OPERATION_NAMES in Gateway-Ventures/vitae.ai
+# (packages/interfaces/src/api/agent/agent-mcp-profiles.ts): the default recruiting catalog
+# without ask_vitae. Keep it in step with that constant.
+DIRECTORY_URL = 'https://mcp.vitae.ai/mcp?profile=directory&uiHost=claude'
+DIRECTORY_TOOLS = [
+    'help', 'agent_status', 'resolve_approval', 'list_threads', 'get_thread', 'create_thread',
+    'list_jobs', 'get_job', 'create_job_draft', 'update_job', 'search_ats_candidates',
+    'get_candidate', 'search_candidates_semantic', 'create_candidate',
+    'list_candidates_in_pipeline', 'move_application', 'list_clients', 'get_client',
+    'list_crm_contacts', 'get_crm_contact', 'import_crm_contacts', 'create_prospect_search',
+    'preview_prospect_search', 'estimate_prospect_search', 'approve_prospect_search',
+    'list_tasks', 'get_task', 'create_task', 'create_candidate_note', 'get_dashboard',
+]
+SCORING = re.compile(r'scor|rank|screen|shortlist|reject|best_matches|count_matches', re.I)
+SKILL = 'skills/vitae/SKILL.md'
+SKILL_EDITS = [
+    ('(`job-intake`, `job-ad-anonymity`, `hiring-scorecard`, `sourcing-strategy`, `candidate-screening`, `candidate-outreach`, `interview-invitation`, `interview-kit`, `candidate-presentation`, and `recruitment-workflow`)', ''),
+    ('- `get_best_matches` reports persisted match scores, not a hiring decision or proof of a qualification. Present evidence and uncertainties separately.\n', ''),
+    ('such as intake, screening, outreach, and interview preparation', 'such as intake, outreach, and interview preparation'),
+]
+
+
+def directory_snapshot(root):
+    snapshot = json.loads((root / 'skills/vitae/references/tools.json').read_text())
+    by_name = {tool['name']: tool for tool in snapshot['tools']}
+    snapshot['tools'] = [by_name[name] for name in DIRECTORY_TOOLS if name in by_name]
+    return snapshot
+
 
 def expected(root=ROOT):
-    """Map of claude/ relative path to its source file in the repository."""
-    mapping = {dest: root / source for dest, source in FILES.items()}
+    """Map of claude/ relative path to the exact bytes the folder must hold."""
+    mapping = {dest: (root / source).read_bytes() for dest, source in FILES.items()}
+    mapping['.mcp.json'] = (json.dumps(
+        {'mcpServers': {'vitae': {'type': 'http', 'url': DIRECTORY_URL}}}, indent=2) + '\n').encode()
     for tree in TREES:
         for source in sorted((root / tree).rglob('*')):
             if source.is_file():
-                mapping[str(source.relative_to(root))] = source
+                mapping[str(source.relative_to(root))] = source.read_bytes()
+    snapshot = directory_snapshot(root)
+    mapping['skills/vitae/references/tools.json'] = (json.dumps(snapshot, indent=2) + '\n').encode()
+    mapping['skills/vitae/references/tools.md'] = render(snapshot).encode()
+    text = mapping[SKILL].decode()
+    for old, new in SKILL_EDITS:
+        if old not in text:
+            raise ValueError(f'claude skill edit no longer matches SKILL.md: {old[:40]}')
+        text = text.replace(old, new)
+    text = text.replace('  \n', '\n').replace('The recruiter workflows  are', 'The recruiter workflows are')
+    mapping[SKILL] = text.encode()
     return mapping
 
 
@@ -32,9 +77,9 @@ def check(root=ROOT):
     errors = []
     folder = root / FOLDER
     mapping = expected(root)
-    for rel, source in mapping.items():
+    for rel, data in mapping.items():
         target = folder / rel
-        if not target.is_file() or not filecmp.cmp(source, target, shallow=False):
+        if not target.is_file() or target.read_bytes() != data:
             errors.append(f'{FOLDER}/{rel}: out of date, run python3 scripts/sync_claude.py')
     present = {str(p.relative_to(folder)) for p in folder.rglob('*') if p.is_file()}
     for rel in sorted(present - set(mapping) - {'README.md'}):
@@ -42,8 +87,11 @@ def check(root=ROOT):
     if 'README.md' not in present:
         errors.append(f'{README}: missing')
     for rel in sorted(present):
-        if Path(rel).suffix.lower() not in ALLOWED:
+        path = folder / rel
+        if path.suffix.lower() not in ALLOWED:
             errors.append(f'{FOLDER}/{rel}: file type the Claude directory refuses from unverified organizations')
+        elif path.suffix.lower() != '.png' and SCORING.search(path.read_text()):
+            errors.append(f'{FOLDER}/{rel}: mentions candidate scoring, ranking or screening, which the Claude directory refuses')
     return errors
 
 
@@ -52,10 +100,10 @@ def sync(root=ROOT):
     for child in folder.iterdir() if folder.exists() else []:
         if child.name != 'README.md':
             shutil.rmtree(child) if child.is_dir() else child.unlink()
-    for rel, source in expected(root).items():
+    for rel, data in expected(root).items():
         target = folder / rel
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
+        target.write_bytes(data)
 
 
 if __name__ == '__main__':

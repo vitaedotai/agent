@@ -2,7 +2,7 @@
   "mcpServers": {
     "vitae": {
       "type": "http",
-      "url": "https://mcp.vitae.ai/mcp"
+      "url": "https://mcp.vitae.ai/mcp?profile=directory&uiHost=claude"
     }
   }
 }
