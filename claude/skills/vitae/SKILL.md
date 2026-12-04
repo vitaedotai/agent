@@ -16,7 +16,7 @@ When a user asks which Vitae plugin skills or recruiting workflows are available
 
 This Vitae plugin contains one skill, `vitae`: connect, get oriented, find records, prepare changes, and handle approvals.
 
-The recruiter workflows (`job-intake`, `job-ad-anonymity`, `hiring-scorecard`, `sourcing-strategy`, `candidate-screening`, `candidate-outreach`, `interview-invitation`, `interview-kit`, `candidate-presentation`, and `recruitment-workflow`) are a separate, free skill set at https://github.com/vitaedotai/skills, installed with `bunx skills add vitaedotai/skills`. They are not part of this plugin. Report only the skills actually available in the current client, and do not say the recruiter workflows are installed unless the client lists them. This skill works without them. Repository engineering skills such as `typescript-expert` are for building software and are not Vitae recruiting skills.
+The recruiter workflows (for example `job-intake`, `sourcing-strategy`, `candidate-outreach`, `interview-invitation`, and `interview-kit`) are a separate, free skill set at https://github.com/vitaedotai/skills, installed with `bunx skills add vitaedotai/skills`. They are not part of this plugin. Report only the skills actually available in the current client, and do not say the recruiter workflows are installed unless the client lists them. This skill works without them. Repository engineering skills such as `typescript-expert` are for building software and are not Vitae recruiting skills.
 
 ## Establish context
 
@@ -30,7 +30,7 @@ The recruiter workflows (`job-intake`, `job-ad-anonymity`, `hiring-scorecard`, `
 - Job: call `list_jobs` with optional `search` or `clientId`, then `get_job` using the selected `jobId`.
 - Client: call `list_clients`, resolve the client, then `get_client`.
 - Pipeline: use `pipeline_summary`, `get_pipeline_board`, `list_applicants`, or `list_candidates_in_pipeline` according to their live schemas. A candidate ID and an application ID are different identifiers.
-- `get_best_matches` reports persisted match scores, not a hiring decision or proof of a qualification. Present evidence and uncertainties separately.
+- This skill does not score, rank, or screen candidates, and it must not be used to decide who advances or who is rejected. Search, list, and summarize records; a person makes every hiring decision. Do not rank candidates against each other or label them pass or reject.
 - External sourcing is distinct from ATS lookup. The 2026-09-24 public catalog does not expose `start_sourcing_search` or `search_sourcing_pool`, even though some tool descriptions mention them. Do not call absent tools. Prepare the sourcing brief and hand it to Vitae's Sourcing surface, or use a later live tool only if it is actually listed and the user authorizes any paid search.
 
 ## Draft and change records
@@ -51,7 +51,7 @@ Inspect the live catalog for email-send, calendar-booking, and candidate-present
 
 Never use `run_workflow` or `ask_vitae` as a workaround for an unavailable send or booking capability. A workflow execution can cause external effects: inspect its intended behavior and obtain the required authorization. A successful queue response proves it was queued, not that emails were delivered.
 
-For recruiting methods such as intake, screening, outreach, and interview preparation, use the separate recruiter workflows from https://github.com/vitaedotai/skills when the client has them installed; otherwise suggest that install, or draft from the supplied context and this skill. Drafting can work from supplied context without connecting Vitae. Keep candidate information in the authorized task and workspace; do not place it in public examples, repositories, or telemetry.
+For recruiting methods such as intake, outreach, and interview preparation, use the separate recruiter workflows from https://github.com/vitaedotai/skills when the client has them installed; otherwise suggest that install, or draft from the supplied context and this skill. Drafting can work from supplied context without connecting Vitae. Keep candidate information in the authorized task and workspace; do not place it in public examples, repositories, or telemetry.
 
 ## Report the outcome
 

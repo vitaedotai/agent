@@ -46,6 +46,11 @@ class ValidationTests(unittest.TestCase):
         (self.root/'claude/.claude-plugin/icon.png').unlink()
         self.assertTrue(any('icon.png' in error for error in validate(self.root)))
 
+    def test_claude_folder_refuses_scoring_tools(self):
+        path=self.root/'claude/skills/vitae/SKILL.md'
+        path.write_text(path.read_text()+'\nUse get_best_matches to rank candidates.\n')
+        self.assertTrue(any('scoring' in error for error in validate(self.root)))
+
     def test_claude_folder_refuses_scripts(self):
         (self.root/'claude/helper.py').write_text('print(1)')
         errors=validate(self.root)

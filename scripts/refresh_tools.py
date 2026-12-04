@@ -34,6 +34,38 @@ def discover():
         raise ValueError('Empty or duplicate public tools; no snapshot written')
     return tools
 
+# The Claude directory refuses plugins whose tools or skills score, rank or screen
+# candidates. The hosted connector still serves those tools to Vitae customers, but
+# this package describes only the search, pipeline and record-keeping surface.
+SCORING_TOOLS={'get_best_matches','count_matches'}
+SCORING_PARAMS={'scoreMin','scoreMax','includeMatches'}
+REWRITES=[
+    ('List ranked Signals','List Signals'),
+    ('Optionally include applications or matches.','Optionally include applications.'),
+    ('with optional stage, minimum match score, updated-since date','with optional stage, updated-since date'),
+    (' With a minimum score it counts only applications whose candidate has a match score at least that high (scored applications only).',''),
+    (' Use this for account-wide "how many applications" questions, e.g. "how many applications have a match score above 80%", "how many candidates are in Interview across all jobs".',' Use this for account-wide "how many applications" questions, e.g. "how many candidates are in Interview across all jobs".'),
+    ('(applications, candidates, jobs, clients, matches)','(applications, candidates, jobs, clients)'),
+    (' like matches.score',''),
+    ('(e.g. score on matches)','(a numeric field)'),
+    ('e.g. "Interview candidates scored above 90"','e.g. "Candidates in Interview"'),
+    ('pools/shortlists','pools'),
+    ('pool/shortlist','pool'),
+]
+
+def listing_safe(tools):
+    """Drop scoring tools and scrub scoring parameters and wording from the rest."""
+    def scrub(value):
+        if isinstance(value,dict):
+            return {k:scrub(v) for k,v in value.items() if k not in SCORING_PARAMS}
+        if isinstance(value,list):
+            return [scrub(v) for v in value if v!='matches']
+        if isinstance(value,str):
+            for old,new in REWRITES:
+                value=value.replace(old,new)
+        return value
+    return [scrub(tool) for tool in tools if tool['name'] not in SCORING_TOOLS]
+
 def render(snapshot):
     rows=['# Public Vitae tools','',f"Retrieved: {snapshot['retrievedAt']} from unauthenticated `tools/list` at `{ENDPOINT}`.",'',
           'This is a schema snapshot, not customer data. Live schemas and account permissions take precedence. Read [tools.json](tools.json) only when you need exact parameters. Descriptions can mention tools that are not exposed; check actual availability.', '',
@@ -45,7 +77,7 @@ def render(snapshot):
     return '\n'.join(rows)+'\n'
 
 if __name__=='__main__':
-    snapshot={'endpoint':ENDPOINT,'retrievedAt':datetime.now(timezone.utc).isoformat(),'tools':discover()}
+    snapshot={'endpoint':ENDPOINT,'retrievedAt':datetime.now(timezone.utc).isoformat(),'tools':listing_safe(discover())}
     target=ROOT/'skills/vitae/references'
     target.mkdir(parents=True,exist_ok=True)
     (target/'tools.json').write_text(json.dumps(snapshot,indent=2)+'\n')

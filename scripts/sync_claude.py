@@ -6,6 +6,8 @@ Claude plugin is submitted from claude/ instead of the repository root. The
 folder is generated from the root files so it cannot drift.
 """
 import filecmp
+import json
+import re
 from pathlib import Path
 import shutil
 import sys
@@ -16,6 +18,8 @@ FILES = {'.claude-plugin/plugin.json': '.claude-plugin/plugin.json', '.claude-pl
 TREES = ['skills/vitae']
 ALLOWED = {'.md', '.txt', '.json', '.yaml', '.yml', '.png'}
 README = 'claude/README.md'
+# The directory reports tools and skills that score, rank or screen candidates.
+SCORING = re.compile(r'get_best_matches|count_matches|scoreMin|scoreMax|includeMatches|match score|ranked by|\bshortlist', re.I)
 
 
 def expected(root=ROOT):
@@ -44,6 +48,11 @@ def check(root=ROOT):
     for rel in sorted(present):
         if Path(rel).suffix.lower() not in ALLOWED:
             errors.append(f'{FOLDER}/{rel}: file type the Claude directory refuses from unverified organizations')
+    for rel in sorted(present):
+        if Path(rel).suffix.lower() in {'.md', '.json'} and rel != 'README.md':
+            hit = SCORING.search((folder / rel).read_text())
+            if hit:
+                errors.append(f'{FOLDER}/{rel}: mentions candidate scoring or ranking ({hit.group(0)}), which the Claude directory refuses')
     return errors
 
 

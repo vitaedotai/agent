@@ -4,7 +4,7 @@
 
 Find candidates, inspect jobs and pipelines, and prepare recruiting work from your assistant.
 
-This repository is the **Vitae** marketplace listing package: the hosted MCP connector, the client manifests, and one skill, `vitae`, for app usage and onboarding. The recruiter workflows (intake, sourcing, screening, outreach, interviews, presentations) are a separate free skill set at [vitaedotai/skills](https://github.com/vitaedotai/skills); this package works without them and does not download them.
+This repository is the **Vitae** marketplace listing package: the hosted MCP connector, the client manifests, and one skill, `vitae`, for app usage and onboarding. The recruiter workflows (intake, sourcing, outreach, interviews, presentations) are a separate free skill set at [vitaedotai/skills](https://github.com/vitaedotai/skills); this package works without them and does not download them.
 
 ## Connect
 
