@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-The Claude directory refused v0.4.0 (dbb2ce0) for a policy finding: "Another model writes the answer: not stated". The Ask Vitae thread tools (`create_thread`, `get_thread`, `list_threads`) are answered by Vitae's own assistant, not by Claude. `claude/README.md` now says so and names who runs it (Vitae.ai, on third-party AI model providers), and `scripts/sync_claude.py` fails if the notice is removed. The directory listing text must carry the same notice.
+The Claude directory refused v0.4.0 (dbb2ce0) for a policy finding: "Another model writes the answer: not stated". The Ask Vitae thread tools (`create_thread`, `get_thread`, `list_threads`) are answered by Vitae's own assistant, not by Claude. `claude/README.md` now says so and names who runs it (Vitae.ai, on third-party AI model providers), and `scripts/sync_claude.py` fails if the notice is removed. The Claude plugin description (the listing's short description, which the directory reads from `.claude-plugin/plugin.json` and cannot be edited in the directory UI) now carries the same notice.
 
 The Claude directory refused a resubmission for a secret read from the user's machine, restricted files and an unreadable part. All three come from submitting the repository root (`scripts/run_evals.py` reads `ANTHROPIC_API_KEY`; the root holds `.py` files, `AGENTS.md` and `scripts/requirements.txt`). Submit the `claude/` folder, not the root. `claude plugin validate claude` passes with no findings. `scripts/sync_claude.py` now also fails if a JSON or YAML file in `claude/` reads a credential from the environment or sets a static header, so a key can never ship there; the connector stays OAuth only.
 
