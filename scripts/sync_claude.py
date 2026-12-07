@@ -19,6 +19,9 @@ FILES = {'.claude-plugin/plugin.json': '.claude-plugin/plugin.json', '.claude-pl
 TREES = ['skills/vitae']
 ALLOWED = {'.md', '.txt', '.json', '.yaml', '.yml', '.png'}
 README = 'claude/README.md'
+# The directory refuses a product that passes the request to another AI model unless the README or
+# listing says so and names who runs it (Ask Vitae threads are answered by Vitae's own assistant).
+AI_NOTICE_WORDS = ['Another AI model writes', 'run by Vitae.ai', 'third-party providers']
 
 # The Claude listing connects to the directory profile of the hosted connector, which omits
 # every candidate scoring, ranking and screening tool (the directory refuses those). This list
@@ -87,6 +90,10 @@ def check(root=ROOT):
         errors.append(f'{FOLDER}/{rel}: not generated from the repository')
     if 'README.md' not in present:
         errors.append(f'{README}: missing')
+    else:
+        readme = ' '.join((folder / 'README.md').read_text().split())
+        if not all(word in readme for word in AI_NOTICE_WORDS):
+            errors.append(f'{README}: must say another AI model writes some answers and that Vitae.ai runs it; the Claude directory refuses a listing without that notice')
     for rel in sorted(present):
         path = folder / rel
         if path.suffix.lower() not in ALLOWED:

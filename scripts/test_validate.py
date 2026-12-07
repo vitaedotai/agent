@@ -61,6 +61,11 @@ class ValidationTests(unittest.TestCase):
         path.write_text(path.read_text()+'\nRanks candidates by score.\n')
         self.assertTrue(any('scoring, ranking or screening' in error for error in validate(self.root)))
 
+    def test_claude_folder_needs_ai_model_notice(self):
+        path=self.root/'claude/README.md'
+        path.write_text(path.read_text().replace('Another AI model writes','Some answers'))
+        self.assertTrue(any('another AI model' in error for error in validate(self.root)))
+
     def test_claude_folder_refuses_scripts(self):
         (self.root/'claude/helper.py').write_text('print(1)')
         errors=validate(self.root)
