@@ -82,6 +82,13 @@ class ValidationTests(unittest.TestCase):
         path.write_text(path.read_text()+'\n[other](../../README.md)\n')
         self.assertTrue(any('individual skill' in error for error in validate(self.root)))
 
+    def test_claude_folder_cannot_read_credentials(self):
+        path=self.root/'claude/.mcp.json'
+        data=json.loads(path.read_text())
+        data['mcpServers']['vitae']['headers']={'Authorization':'Bearer ${VITAE_API_KEY}'}
+        path.write_text(json.dumps(data))
+        self.assertTrue(any('reads a credential' in error for error in validate(self.root)))
+
     def test_grok_skills_must_match_catalog(self):
         path=self.root/'.grok-plugin/plugin.json'
         data=json.loads(path.read_text()); data['skills'].pop()

@@ -36,6 +36,7 @@ DIRECTORY_TOOLS = [
     'list_tasks', 'get_task', 'create_task', 'create_candidate_note', 'get_dashboard',
 ]
 SCORING = re.compile(r'scor|rank|screen|shortlist|reject|best_matches|count_matches', re.I)
+CREDENTIAL_READ = re.compile(r'os\.environ|process\.env|getenv|\$\{?[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET)|~/\.|\.env\b|"headers"|apiKeyHelper|"env"\s*:', re.I)
 SKILL = 'skills/vitae/SKILL.md'
 SKILL_EDITS = [
     ('(`job-intake`, `job-ad-anonymity`, `hiring-scorecard`, `sourcing-strategy`, `candidate-screening`, `candidate-outreach`, `interview-invitation`, `interview-kit`, `candidate-presentation`, and `recruitment-workflow`)', ''),
@@ -92,6 +93,8 @@ def check(root=ROOT):
             errors.append(f'{FOLDER}/{rel}: file type the Claude directory refuses from unverified organizations')
         elif path.suffix.lower() != '.png' and SCORING.search(path.read_text()):
             errors.append(f'{FOLDER}/{rel}: mentions candidate scoring, ranking or screening, which the Claude directory refuses')
+        if path.suffix.lower() in {'.json', '.yaml', '.yml'} and CREDENTIAL_READ.search(path.read_text()):
+            errors.append(f'{FOLDER}/{rel}: reads a credential from the environment or a static header; the Claude directory refuses it (OAuth only, or a userConfig option with sensitive: true)')
     return errors
 
 
