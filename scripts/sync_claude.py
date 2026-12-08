@@ -28,6 +28,9 @@ README = 'claude/README.md'
 # The directory refuses a product that passes the request to another AI model unless the README or
 # listing says so and names who runs it (Ask Vitae threads are answered by Vitae's own assistant).
 AI_NOTICE_WORDS = ['Another AI model writes', 'run by Vitae.ai', 'third-party providers']
+# The directory refuses tools that return named people's business contacts unless the README or
+# listing states where the data comes from, the legal basis and how a listed person opts out.
+CONTACT_NOTICE_WORDS = ['Business contact data', 'Where it comes from', 'Legal basis', 'How to be removed']
 
 # The Claude listing connects to the directory profile of the hosted connector, which omits
 # every candidate scoring, ranking and screening tool (the directory refuses those). This list
@@ -130,6 +133,8 @@ def check(root=ROOT):
         readme = ' '.join((folder / 'README.md').read_text().split())
         if not all(word in readme for word in AI_NOTICE_WORDS):
             errors.append(f'{README}: must say another AI model writes some answers and that Vitae.ai runs it; the Claude directory refuses a listing without that notice')
+        if not all(word in readme for word in CONTACT_NOTICE_WORDS):
+            errors.append(f'{README}: must state the source, legal basis and removal route for business contact data; the Claude directory refuses contact tools without them')
     for rel in sorted(present):
         path = folder / rel
         if path.suffix.lower() not in ALLOWED:

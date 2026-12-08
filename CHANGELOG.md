@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+The Claude directory refused v0.4.1 (9cebbf1) for a policy finding: "Business contacts without sources, basis and opt-out". The directory profile now includes the CRM contact and Prospect tools, which return named people's business contact details, so the listing must state where the data comes from, the legal basis, and how a listed person opts out. `claude/README.md` now has a "Business contact data" section stating all three, and the plugin description points to it. `scripts/sync_claude.py` fails if the section or any of the three statements is removed. The four unrecognized `plugin.json` fields the directory reported are a warning, not a blocker, and are unchanged.
+
 ## 0.4.1
 
 Refreshed `skills/vitae/references/tools.json` and `tools.md` from Vitae's live default MCP tool catalog (31 default tools; 29 directory tools in `claude/`), replacing the stale `2026-09-24` snapshot that silently dropped 13 directory tools. Updated `scripts/refresh_tools.py` to read Vitae's public schema catalog (`https://docs.vitae.ai/mcp-default-tools.json`) since unauthenticated `tools/list` now exposes onboarding `help` only. Updated `scripts/sync_claude.py` to fail if any `DIRECTORY_TOOLS` entry is missing, remove `search_candidates_semantic` (semantic ranking) from `DIRECTORY_TOOLS`, stamp `?profile=directory&uiHost=claude` on `claude/` tool references and README, and prune optional scoring/screening fields from the static `claude/` copy of `update_job`. Updated `skills/vitae/SKILL.md` to drop retired `list_applicants` and stale `2026-09-24` sourcing notes in favor of live default-profile tools.
