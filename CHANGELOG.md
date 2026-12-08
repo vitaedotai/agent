@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3
+
+The Claude directory accepted the 0.4.2 contact-data notice (that finding is fixed) but refused it for a new blocking finding: "Images or fonts that can't be checked": remove the images and fonts the plugin doesn't need, or keep them as they are in the live version. The first listing has no live version, so `claude/` no longer ships `.claude-plugin/icon.png`; `scripts/sync_claude.py` no longer copies it and refuses any image in `claude/`. The listing icon the directory shows today is the publisher picture, read when the submission was created. The root icon and `assets/` are unchanged for other clients.
+
 ## 0.4.2
 
 The Claude directory refused v0.4.1 (9cebbf1) for a policy finding: "Business contacts without sources, basis and opt-out". The directory profile now includes the CRM contact and Prospect tools, which return named people's business contact details, so the listing must state where the data comes from, the legal basis, and how a listed person opts out. `claude/README.md` now has a "Business contact data" section stating all three, and the plugin description points to it. `scripts/sync_claude.py` fails if the section or any of the three statements is removed. The four unrecognized `plugin.json` fields the directory reported are a warning, not a blocker, and are unchanged.
