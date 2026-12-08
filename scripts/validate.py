@@ -37,7 +37,7 @@ def validate(root=ROOT):
             for key,value in walk(data):
                 if key=='version' and value!=version:
                     errors.append(f'{name}: release version drift')
-                if key in {'skills','mcpServers','logo','composerIcon','contextFileName'}:
+                if key in {'skills','mcpServers','logo','composerIcon','contextFileName','onboardingSkill'}:
                     paths=value if isinstance(value,list) else [value]
                     for path in paths:
                         if not isinstance(path,str):

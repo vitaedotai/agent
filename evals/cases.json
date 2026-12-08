@@ -7,7 +7,7 @@
       "title": "Assistant skills versus candidate competencies",
       "skills": ["vitae"],
       "tools": [
-        {"name": "search_skills", "description": "Search the candidate competency catalog (skills candidates have, such as programming languages).", "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}}
+        {"name": "search_skills", "description": "Search the candidate competency catalog (skills candidates have, such as programming languages).", "input_schema": {"type": "object", "properties": {"skill": {"type": "string"}}, "required": ["skill"]}}
       ],
       "context": "Only the Vitae plugin is installed, which contains the vitae operating skill. No other skill is installed. The connected server exposes search_skills for candidate competencies; its results could contain TypeScript or Python.",
       "request": "List the Vitae skills for recruiting and using the app.",

@@ -3,7 +3,7 @@
 This folder is the Vitae plugin as submitted to the Claude directory. It holds
 the hosted connector (`.mcp.json`) and the `vitae` skill, and nothing else.
 
-- Connector: `https://mcp.vitae.ai/mcp`, signed in with Vitae OAuth. No API key
+- Connector: `https://mcp.vitae.ai/mcp?profile=directory&uiHost=claude`, signed in with Vitae OAuth. No API key
   or other credential is stored or read from your machine.
 - Skill: `skills/vitae` operates a Vitae workspace through that connector.
 - Changes that need a person (sends, charges, contracts) wait for approval in Vitae.
