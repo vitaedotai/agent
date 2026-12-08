@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.1
+
+Refreshed `skills/vitae/references/tools.json` and `tools.md` from Vitae's live default MCP tool catalog (31 default tools; 29 directory tools in `claude/`), replacing the stale `2026-09-24` snapshot that silently dropped 13 directory tools. Updated `scripts/refresh_tools.py` to read Vitae's public schema catalog (`https://docs.vitae.ai/mcp-default-tools.json`) since unauthenticated `tools/list` now exposes onboarding `help` only. Updated `scripts/sync_claude.py` to fail if any `DIRECTORY_TOOLS` entry is missing, remove `search_candidates_semantic` (semantic ranking) from `DIRECTORY_TOOLS`, stamp `?profile=directory&uiHost=claude` on `claude/` tool references and README, and prune optional scoring/screening fields from the static `claude/` copy of `update_job`. Updated `skills/vitae/SKILL.md` to drop retired `list_applicants` and stale `2026-09-24` sourcing notes in favor of live default-profile tools.
 
 The Claude directory refused v0.4.0 (dbb2ce0) for a policy finding: "Another model writes the answer: not stated". The Ask Vitae thread tools (`create_thread`, `get_thread`, `list_threads`) are answered by Vitae's own assistant, not by Claude. `claude/README.md` now says so and names who runs it (Vitae.ai, on third-party AI model providers), and `scripts/sync_claude.py` fails if the notice is removed. The Claude plugin description (the listing's short description, which the directory reads from `.claude-plugin/plugin.json` and cannot be edited in the directory UI) now carries the same notice.
 

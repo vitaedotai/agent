@@ -7,6 +7,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 from validate import validate, ROOT
 from package import package
+from sync_claude import DIRECTORY_TOOLS, DIRECTORY_URL
 
 class ValidationTests(unittest.TestCase):
     def setUp(self):
@@ -49,12 +50,26 @@ class ValidationTests(unittest.TestCase):
     def test_claude_folder_uses_directory_profile_without_scoring_tools(self):
         folder=self.root/'claude'
         url=json.loads((folder/'.mcp.json').read_text())['mcpServers']['vitae']['url']
-        self.assertEqual(url,'https://mcp.vitae.ai/mcp?profile=directory&uiHost=claude')
-        names=[t['name'] for t in json.loads((folder/'skills/vitae/references/tools.json').read_text())['tools']]
+        self.assertEqual(url,DIRECTORY_URL)
+        snapshot=json.loads((folder/'skills/vitae/references/tools.json').read_text())
+        self.assertEqual(snapshot['endpoint'],DIRECTORY_URL)
+        names=[t['name'] for t in snapshot['tools']]
+        self.assertEqual(names,DIRECTORY_TOOLS)
+        self.assertNotIn('ask_vitae',names)
+        self.assertNotIn('search_candidates_semantic',names)
         self.assertNotIn('get_best_matches',names)
         self.assertNotIn('count_matches',names)
         text=(folder/'skills/vitae/SKILL.md').read_text()
         self.assertNotIn('get_best_matches',text)
+        self.assertNotIn('ask_vitae',text)
+        self.assertNotIn('search_candidates_semantic',text)
+
+    def test_claude_sync_fails_if_directory_tool_missing_from_snapshot(self):
+        path=self.root/'skills/vitae/references/tools.json'
+        data=json.loads(path.read_text())
+        data['tools']=[t for t in data['tools'] if t['name']!='create_task']
+        path.write_text(json.dumps(data))
+        self.assertTrue(any('missing directory tools' in error for error in validate(self.root)))
 
     def test_claude_folder_refuses_scoring_wording(self):
         path=self.root/'claude/README.md'

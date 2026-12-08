@@ -1,53 +1,69 @@
 """Refresh public schemas only. No credentials and no tools/call requests."""
+import argparse
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-ENDPOINT='https://mcp.vitae.ai/mcp'
-ROOT=Path(__file__).resolve().parents[1]
+ENDPOINT = 'https://mcp.vitae.ai/mcp'
+PUBLIC_CATALOG_URL = 'https://docs.vitae.ai/mcp-default-tools.json'
+ROOT = Path(__file__).resolve().parents[1]
 
-def discover():
-    tools=[]
-    cursor=None
-    seen=set()
-    while True:
-        payload={'jsonrpc':'2.0','id':1,'method':'tools/list','params':{'cursor':cursor} if cursor else {}}
-        request=Request(ENDPOINT,data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream'})
-        with urlopen(request,timeout=30) as response:
-            text=response.read().decode()
-        if text.lstrip().startswith('{'):
-            result=json.loads(text)
-        else:
-            events=[json.loads(line[5:].strip()) for line in text.splitlines() if line.startswith('data:')]
-            result=next((event for event in events if event.get('id')==1),{})
-        if 'error' in result or 'result' not in result:
-            raise ValueError('Public MCP tool discovery failed; no snapshot written')
-        tools.extend(result['result']['tools'])
-        cursor=result['result'].get('nextCursor')
-        if not cursor:
-            break
-        if cursor in seen:
-            raise ValueError('Repeated discovery cursor; no snapshot written')
-        seen.add(cursor)
-    if not tools or len({t['name'] for t in tools})!=len(tools):
-        raise ValueError('Empty or duplicate public tools; no snapshot written')
+
+def discover(source=PUBLIC_CATALOG_URL):
+    if source.startswith(('http://', 'https://')):
+        request = Request(source, headers={'Accept': 'application/json'})
+        with urlopen(request, timeout=30) as response:
+            data = json.loads(response.read().decode())
+    else:
+        data = json.loads(Path(source).read_text())
+    tools = data.get('tools')
+    if not isinstance(tools, list) or not tools:
+        raise ValueError('Empty public tool catalog; no snapshot written')
+    names = [t.get('name') for t in tools]
+    if any(not isinstance(n, str) or not n for n in names) or len(set(names)) != len(names):
+        raise ValueError('Invalid or duplicate public tools; no snapshot written')
     return tools
 
-def render(snapshot):
-    rows=['# Public Vitae tools','',f"Retrieved: {snapshot['retrievedAt']} from unauthenticated `tools/list` at `{ENDPOINT}`.",'',
-          'This is a schema snapshot, not customer data. Live schemas and account permissions take precedence. Read [tools.json](tools.json) only when you need exact parameters. Descriptions can mention tools that are not exposed; check actual availability.', '',
-          'Read-only annotations do not describe every approval rule. Vitae enforces mutation permissions and approval requirements on the server. A pending approval is not a completed write.', '',
-          '| Tool | Read-only hint | Purpose |','| --- | --- | --- |']
-    for tool in snapshot['tools']:
-        description=tool.get('description','').replace('|','\\|').replace('\n',' ')
-        rows.append(f"| `{tool['name']}` | {'Yes' if tool.get('annotations',{}).get('readOnlyHint') else 'No'} | {description} |")
-    return '\n'.join(rows)+'\n'
 
-if __name__=='__main__':
-    snapshot={'endpoint':ENDPOINT,'retrievedAt':datetime.now(timezone.utc).isoformat(),'tools':discover()}
-    target=ROOT/'skills/vitae/references'
-    target.mkdir(parents=True,exist_ok=True)
-    (target/'tools.json').write_text(json.dumps(snapshot,indent=2)+'\n')
-    (target/'tools.md').write_text(render(snapshot))
+def render(snapshot):
+    endpoint = snapshot.get('endpoint', ENDPOINT)
+    rows = [
+        '# Public Vitae tools',
+        '',
+        f"Retrieved: {snapshot['retrievedAt']} from Vitae's public MCP schema catalog for `{endpoint}`.",
+        '',
+        'This is a schema snapshot, not customer data. Live schemas and account permissions take precedence. Read [tools.json](tools.json) only when you need exact parameters. Use `help` on the live connector to inspect operations outside the default profile.',
+        '',
+        'Read-only annotations do not describe every approval rule. Vitae enforces mutation permissions and approval requirements on the server. A pending approval is not a completed write.',
+        '',
+        '| Tool | Read-only hint | Purpose |',
+        '| --- | --- | --- |',
+    ]
+    for tool in snapshot['tools']:
+        description = tool.get('description', '').replace('|', '\\|').replace('\n', ' ')
+        rows.append(
+            f"| `{tool['name']}` | {'Yes' if tool.get('annotations', {}).get('readOnlyHint') else 'No'} | {description} |"
+        )
+    return '\n'.join(rows) + '\n'
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Refresh the public Vitae MCP tool snapshot.')
+    parser.add_argument(
+        '--from',
+        dest='source',
+        default=PUBLIC_CATALOG_URL,
+        help='Public catalog JSON URL or local file path (default: %(default)s)',
+    )
+    args = parser.parse_args()
+    snapshot = {
+        'endpoint': ENDPOINT,
+        'retrievedAt': datetime.now(timezone.utc).isoformat(),
+        'tools': discover(args.source),
+    }
+    target = ROOT / 'skills/vitae/references'
+    target.mkdir(parents=True, exist_ok=True)
+    (target / 'tools.json').write_text(json.dumps(snapshot, indent=2) + '\n')
+    (target / 'tools.md').write_text(render(snapshot))
     print(f"Refreshed {len(snapshot['tools'])} public tool schemas")
