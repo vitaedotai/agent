@@ -18,12 +18,13 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER = 'claude'
 FILES = {
     '.claude-plugin/plugin.json': '.claude-plugin/plugin.json',
-    '.claude-plugin/icon.png': '.claude-plugin/icon.png',
     '.mcp.json': '.mcp.json',
     'LICENSE.txt': 'LICENSE',
 }
 TREES = ['skills/vitae']
-ALLOWED = {'.md', '.txt', '.json', '.yaml', '.yml', '.png'}
+# No image or font ships in claude/: the directory blocks images it cannot check unless they match
+# the live version, and a first listing has no live version.
+ALLOWED = {'.md', '.txt', '.json', '.yaml', '.yml'}
 README = 'claude/README.md'
 # The directory refuses a product that passes the request to another AI model unless the README or
 # listing says so and names who runs it (Ask Vitae threads are answered by Vitae's own assistant).

@@ -43,8 +43,9 @@ class ValidationTests(unittest.TestCase):
         path.write_text(path.read_text()+' ')
         self.assertTrue(any('out of date' in error for error in validate(self.root)))
 
-    def test_claude_folder_carries_icon(self):
-        (self.root/'claude/.claude-plugin/icon.png').unlink()
+    def test_claude_folder_ships_no_image(self):
+        path=self.root/'claude/.claude-plugin/icon.png'
+        path.write_bytes(b'\x89PNG')
         self.assertTrue(any('icon.png' in error for error in validate(self.root)))
 
     def test_claude_folder_uses_directory_profile_without_scoring_tools(self):
