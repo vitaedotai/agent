@@ -1,6 +1,6 @@
 {
   "name": "vitae",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "Recruit with Vitae: connect your workspace and use the Vitae skill to find records, prepare drafts, and handle approvals. Ask Vitae threads are answered by Vitae.ai's own AI assistant, not by Claude. Prospect and CRM tools return named people's business contact details; see the README for their sources, legal basis and how to be removed.",
   "author": {
     "name": "Vitae.ai",

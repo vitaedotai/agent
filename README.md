@@ -88,22 +88,34 @@ This package contains only the skill above. The recruiter workflows are document
 
 ## Try it
 
+Start with something every workspace can do:
+
+- “Check my Vitae connection and tell me what my workspace can do.”
+- “List my tasks in Vitae.”
+
+For sales and business development:
+
+- “Show my CRM contacts at Northwind in Vitae.”
+- “Draft a prospect search in Vitae for heads of finance at UK logistics companies.”
+
+When jobs and candidates are switched on:
+
 - “Show my open jobs in Vitae.”
 - “Find this candidate in my existing ATS and summarize the evidence relevant to this job.”
 - “Show the candidates in the pipeline for my first open job.”
 - “Draft a new job in Vitae: Senior Backend Engineer, remote, full time.”
 
-Inspect the live tool catalog before taking an action; available tools depend on the deployed server and the caller's permissions. Use a verified tool for a connected action only within the user's authorization; otherwise return a precise handoff for the recruiter to complete in Vitae. Business-data changes can return a pending approval instead of executing.
+Inspect the live tool catalog before taking an action; available tools depend on the deployed server, the areas switched on in the workspace, and the caller's permissions. Use a verified tool for a connected action only within the user's authorization; otherwise return a precise handoff for the person to complete in Vitae. Business-data changes can return a pending approval instead of executing.
 
 ## Verification and privacy
 
-Check the live catalog and verify authenticated workspace status and job-list reads in the intended workspace (`agent_status` and `list_jobs` when listed). Tool listing alone is insufficient. See [compatibility and acceptance](docs/compatibility.md), [data handling](docs/privacy.md), and [the operating skill](skills/vitae/SKILL.md).
+Check the live catalog and verify the authenticated connection with `agent_status`, which works whatever areas the workspace has switched on; for a visible test, list your tasks (`list_tasks`). Never use a jobs or candidates read as the connection check: a workspace without them answers with an error that is not a sign-in problem. Tool listing alone is insufficient. See [compatibility and acceptance](docs/compatibility.md), [data handling](docs/privacy.md), and [the operating skill](skills/vitae/SKILL.md).
 
 No local daemon, hooks, or telemetry are installed by this package. Tool arguments go to Vitae's hosted MCP service and its API. Your AI client also handles the conversation according to its own settings.
 
 ## Build a directory upload
 
-Run `python3 scripts/package.py` to build `build/vitae-0.4.3.zip`. It contains the portable manifest, MCP configuration, the `vitae` skill, public reference files, and static assets. It does not include or download the recruiter workflows. A built package is not directory approval; publisher verification and client acceptance are separate checks.
+Run `python3 scripts/package.py` to build `build/vitae-0.4.4.zip`. It contains the portable manifest, MCP configuration, the `vitae` skill, public reference files, and static assets. It does not include or download the recruiter workflows. A built package is not directory approval; publisher verification and client acceptance are separate checks.
 
 [Vitae.ai](https://vitae.ai) · [MCP setup](https://mcp.vitae.ai) · [Documentation](https://docs.vitae.ai/reference/mcp) · [Contributing](CONTRIBUTING.md)
 

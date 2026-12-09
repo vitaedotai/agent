@@ -25,9 +25,10 @@ Record client version, OS, date, package commit, and outcome. Use a designated d
 
 1. Install the package or explicitly install the skill plus connector. Confirm the `vitae` skill is visible after plugin installation and that no recruiter workflow is installed by the plugin; those come separately from https://github.com/vitaedotai/skills.
 2. Complete OAuth in the client's browser flow and select the intended workspace.
-3. List tools, then use live status and job-list read tools (`agent_status` and `list_jobs` when listed). Confirm only the intended workspace's records appear.
-4. Ask for a job and candidate summary using supplied IDs or returned search results. Check IDs and claims against source records.
-5. In a demonstration workspace only, request an authorized draft mutation. Confirm pending approval remains pending until the user decides. Check the record after execution; do not test destructive actions.
-6. Revoke or disconnect access through the product and confirm the next protected call fails rather than silently using another credential.
+3. List tools, then check the connection with `agent_status` only (it needs no area to be switched on); do not use a jobs or candidates read as the check. For a visible read, list your tasks (`list_tasks`). Confirm only the intended workspace's records appear.
+4. In a workspace with jobs and candidates switched off, ask for open jobs. Confirm the client says that area is not switched on, offers what is available, and does not start sign-in again.
+5. Ask for a job and candidate summary using supplied IDs or returned search results. Check IDs and claims against source records.
+6. In a demonstration workspace only, request an authorized draft mutation. Confirm pending approval remains pending until the user decides. Check the record after execution; do not test destructive actions.
+7. Revoke or disconnect access through the product and confirm the next protected call fails rather than silently using another credential.
 
 Keep customer data and authentication evidence out of public reports. Publishing to a directory is a separate, explicit release action.
