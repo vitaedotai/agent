@@ -88,16 +88,28 @@ This package contains only the skill above. The recruiter workflows are document
 
 ## Try it
 
+Start with something every workspace can use:
+
+- “Check my Vitae connection and tell me what my workspace can do.”
+- “List my tasks in Vitae.”
+
+For sales and business development:
+
+- “Show my CRM contacts at Northwind in Vitae.”
+- “Draft a prospect search in Vitae for heads of finance at UK logistics companies.”
+
+When jobs and candidates are switched on:
+
 - “Show my open jobs in Vitae.”
 - “Find this candidate in my existing ATS and summarize the evidence relevant to this job.”
 - “Show the candidates in the pipeline for my first open job.”
 - “Draft a new job in Vitae: Senior Backend Engineer, remote, full time.”
 
-Inspect the live tool catalog before taking an action. Every connection lists the same 39 tools: `help`, `ask_vitae`, `resolve_approval`, and task tools such as `get_candidates` or `manage_jobs` that you call with `action` (the operation to run) and `input`. Tools starting `get_` only read. Which actions a tool offers depends on the deployed server and the caller's permissions. Use a verified tool for a connected action only within the user's authorization; otherwise return a precise handoff for the recruiter to complete in Vitae. Business-data changes can return a pending approval instead of executing.
+Inspect the live tool catalog before taking an action. Every connection lists the same 39 tools: `help`, `ask_vitae`, `resolve_approval`, and task tools such as `get_candidates` or `manage_jobs` that you call with `action` (the operation to run) and `input`. Tools starting `get_` only read. Which actions a tool offers depends on the deployed server, the areas switched on in the workspace, and the caller's permissions. Use a verified tool for a connected action only within the user's authorization; otherwise return a precise handoff for the recruiter to complete in Vitae. Business-data changes can return a pending approval instead of executing.
 
 ## Verification and privacy
 
-Check the live catalog and verify authenticated workspace status and job-list reads in the intended workspace (`get_workspace` with action `agent_status` and `get_jobs` with action `list_jobs`, when listed). Tool listing alone is insufficient. See [compatibility and acceptance](docs/compatibility.md), [data handling](docs/privacy.md), and [the operating skill](skills/vitae/SKILL.md).
+Check the authenticated connection with `get_workspace` with action `agent_status` and `input: {}`. For a visible test, use `get_work` with action `list_tasks`. An area-specific read can fail because that area is switched off; it is not a connection check. Tool listing alone is insufficient. See [compatibility and acceptance](docs/compatibility.md), [data handling](docs/privacy.md), and [the operating skill](skills/vitae/SKILL.md).
 
 No local daemon, hooks, or telemetry are installed by this package. Tool arguments go to Vitae's hosted MCP service and its API. Your AI client also handles the conversation according to its own settings.
 
