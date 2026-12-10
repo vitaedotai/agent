@@ -84,7 +84,7 @@ The Skills CLI installs instructions only. Recruiting drafts can use supplied co
 | --- | --- |
 | [vitae](skills/vitae/SKILL.md) | Operate Vitae through its hosted MCP connector: find ATS candidates and jobs, inspect pipelines, prepare drafts, and handle pending approvals. Use for work in a Vitae workspace, not generic recruiting copywriting. |
 
-This package contains only the skill above. The recruiter workflows are documented and installed from [vitaedotai/skills](https://github.com/vitaedotai/skills). The MCP tool `search_skills` looks up candidate/job competencies such as TypeScript; it does not list plugin skills. Internal repository engineering skills are separate from this package.
+This package contains only the skill above. The recruiter workflows are documented and installed from [vitaedotai/skills](https://github.com/vitaedotai/skills). The MCP action `search_skills` (of `get_candidates`) looks up candidate/job competencies such as TypeScript; it does not list plugin skills. Internal repository engineering skills are separate from this package.
 
 ## Try it
 
@@ -93,17 +93,17 @@ This package contains only the skill above. The recruiter workflows are document
 - “Show the candidates in the pipeline for my first open job.”
 - “Draft a new job in Vitae: Senior Backend Engineer, remote, full time.”
 
-Inspect the live tool catalog before taking an action; available tools depend on the deployed server and the caller's permissions. Use a verified tool for a connected action only within the user's authorization; otherwise return a precise handoff for the recruiter to complete in Vitae. Business-data changes can return a pending approval instead of executing.
+Inspect the live tool catalog before taking an action. Every connection lists the same 39 tools: `help`, `ask_vitae`, `resolve_approval`, and task tools such as `get_candidates` or `manage_jobs` that you call with `action` (the operation to run) and `input`. Tools starting `get_` only read. Which actions a tool offers depends on the deployed server and the caller's permissions. Use a verified tool for a connected action only within the user's authorization; otherwise return a precise handoff for the recruiter to complete in Vitae. Business-data changes can return a pending approval instead of executing.
 
 ## Verification and privacy
 
-Check the live catalog and verify authenticated workspace status and job-list reads in the intended workspace (`agent_status` and `list_jobs` when listed). Tool listing alone is insufficient. See [compatibility and acceptance](docs/compatibility.md), [data handling](docs/privacy.md), and [the operating skill](skills/vitae/SKILL.md).
+Check the live catalog and verify authenticated workspace status and job-list reads in the intended workspace (`get_workspace` with action `agent_status` and `get_jobs` with action `list_jobs`, when listed). Tool listing alone is insufficient. See [compatibility and acceptance](docs/compatibility.md), [data handling](docs/privacy.md), and [the operating skill](skills/vitae/SKILL.md).
 
 No local daemon, hooks, or telemetry are installed by this package. Tool arguments go to Vitae's hosted MCP service and its API. Your AI client also handles the conversation according to its own settings.
 
 ## Build a directory upload
 
-Run `python3 scripts/package.py` to build `build/vitae-0.4.3.zip`. It contains the portable manifest, MCP configuration, the `vitae` skill, public reference files, and static assets. It does not include or download the recruiter workflows. A built package is not directory approval; publisher verification and client acceptance are separate checks.
+Run `python3 scripts/package.py` to build `build/vitae-0.5.0.zip`. It contains the portable manifest, MCP configuration, the `vitae` skill, public reference files, and static assets. It does not include or download the recruiter workflows. A built package is not directory approval; publisher verification and client acceptance are separate checks.
 
 [Vitae.ai](https://vitae.ai) · [MCP setup](https://mcp.vitae.ai) · [Documentation](https://docs.vitae.ai/reference/mcp) · [Contributing](CONTRIBUTING.md)
 

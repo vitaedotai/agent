@@ -7,7 +7,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 from validate import validate, ROOT
 from package import package
-from sync_claude import DIRECTORY_TOOLS, DIRECTORY_URL
+from sync_claude import CATALOG_TOOLS, CLAUDE_URL
 
 class ValidationTests(unittest.TestCase):
     def setUp(self):
@@ -48,29 +48,37 @@ class ValidationTests(unittest.TestCase):
         path.write_bytes(b'\x89PNG')
         self.assertTrue(any('icon.png' in error for error in validate(self.root)))
 
-    def test_claude_folder_uses_directory_profile_without_scoring_tools(self):
+    def test_claude_folder_uses_the_single_catalog_without_profiles(self):
         folder=self.root/'claude'
         url=json.loads((folder/'.mcp.json').read_text())['mcpServers']['vitae']['url']
-        self.assertEqual(url,DIRECTORY_URL)
-        snapshot=json.loads((folder/'skills/vitae/references/tools.json').read_text())
-        self.assertEqual(snapshot['endpoint'],DIRECTORY_URL)
-        names=[t['name'] for t in snapshot['tools']]
-        self.assertEqual(names,DIRECTORY_TOOLS)
-        self.assertNotIn('ask_vitae',names)
-        self.assertNotIn('search_candidates_semantic',names)
-        self.assertNotIn('get_best_matches',names)
-        self.assertNotIn('count_matches',names)
-        text=(folder/'skills/vitae/SKILL.md').read_text()
-        self.assertNotIn('get_best_matches',text)
-        self.assertNotIn('ask_vitae',text)
-        self.assertNotIn('search_candidates_semantic',text)
+        self.assertEqual(url,CLAUDE_URL)
+        self.assertNotIn('profile',url)
+        self.assertEqual(len(CATALOG_TOOLS),39)
+        listing=(folder/'skills/vitae/references/tools.md').read_text()
+        for name in CATALOG_TOOLS:
+            self.assertIn(f'| `{name}` |',listing)
+        for text in [(folder/'skills/vitae/SKILL.md').read_text(),listing,(folder/'README.md').read_text()]:
+            self.assertNotRegex(text,r'(?i)profile=|toolset|default profile|full profile')
+        self.assertFalse((folder/'skills/vitae/references/tools.json').exists())
 
-    def test_claude_sync_fails_if_directory_tool_missing_from_snapshot(self):
+    def test_catalog_snapshot_names_only_real_tools(self):
+        snapshot=json.loads((self.root/'skills/vitae/references/tools.json').read_text())
+        self.assertEqual([t['name'] for t in snapshot['tools']],CATALOG_TOOLS)
+        for tool in snapshot['tools']:
+            if tool['name'] not in {'help','ask_vitae','resolve_approval'}:
+                self.assertEqual(sorted(tool['inputSchema']['properties']),['action','input','requestId'] if 'requestId' in tool['inputSchema']['properties'] else ['action','input'])
+
+    def test_skill_calls_task_tools_with_action_and_input(self):
+        text=(self.root/'skills/vitae/SKILL.md').read_text()
+        self.assertIn('`get_candidates` with `action` set to `get_candidate`',text)
+        self.assertNotRegex(text,r'(?i)profile=|toolset|default profile|full profile')
+
+    def test_claude_sync_fails_if_catalog_tool_missing_from_snapshot(self):
         path=self.root/'skills/vitae/references/tools.json'
         data=json.loads(path.read_text())
-        data['tools']=[t for t in data['tools'] if t['name']!='create_task']
+        data['tools']=[t for t in data['tools'] if t['name']!='manage_jobs']
         path.write_text(json.dumps(data))
-        self.assertTrue(any('missing directory tools' in error for error in validate(self.root)))
+        self.assertTrue(any('catalog tools' in error for error in validate(self.root)))
 
     def test_claude_folder_refuses_scoring_wording(self):
         path=self.root/'claude/README.md'

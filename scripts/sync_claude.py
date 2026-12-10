@@ -5,7 +5,6 @@ organization that is not Verified. This repository also holds scripts, so the
 Claude plugin is submitted from claude/ instead of the repository root. The
 folder is generated from the root files so it cannot drift.
 """
-import copy
 import json
 from pathlib import Path
 import re
@@ -33,65 +32,43 @@ AI_NOTICE_WORDS = ['Another AI model writes', 'run by Vitae.ai', 'third-party pr
 # listing states where the data comes from, the legal basis and how a listed person opts out.
 CONTACT_NOTICE_WORDS = ['Business contact data', 'Where it comes from', 'Legal basis', 'How to be removed']
 
-# The Claude listing connects to the directory profile of the hosted connector, which omits
-# every candidate scoring, ranking and screening tool (the directory refuses those). This list
-# mirrors MCP_DIRECTORY_OPERATION_NAMES in Gateway-Ventures/vitae.ai
-# (packages/interfaces/src/api/agent/agent-mcp-profiles.ts): the default recruiting catalog
-# without ask_vitae or search_candidates_semantic. Keep it in step with that constant.
-DIRECTORY_URL = 'https://mcp.vitae.ai/mcp?profile=directory&uiHost=claude'
-DIRECTORY_TOOLS = [
-    'help', 'agent_status', 'resolve_approval', 'list_threads', 'get_thread', 'create_thread',
-    'list_jobs', 'get_job', 'create_job_draft', 'update_job', 'search_ats_candidates',
-    'get_candidate', 'create_candidate', 'list_candidates_in_pipeline', 'move_application',
-    'list_clients', 'get_client', 'list_crm_contacts', 'get_crm_contact', 'import_crm_contacts',
-    'create_prospect_search', 'preview_prospect_search', 'estimate_prospect_search',
-    'approve_prospect_search', 'list_tasks', 'get_task', 'create_task', 'create_candidate_note',
-    'get_dashboard',
+# Every connection lists one catalog of 39 tools (help, ask_vitae, resolve_approval and 36 task
+# tools); profiles and toolsets no longer exist. This list is the published catalog
+# (apps/docs/public/mcp-default-tools.json in Gateway-Ventures/vitae.ai); keep it in step with that file.
+# uiHost=claude is still read: it binds the card domain for Claude.
+CLAUDE_URL = 'https://mcp.vitae.ai/mcp?uiHost=claude'
+CATALOG_TOOLS = [
+    'help', 'resolve_approval', 'ask_vitae', 'get_workspace', 'get_threads', 'manage_threads',
+    'get_candidates', 'manage_candidates', 'get_jobs', 'manage_jobs', 'get_interviews',
+    'manage_interviews', 'get_crm', 'manage_crm', 'get_prospects', 'manage_prospect_searches',
+    'manage_prospect_lists', 'get_outreach', 'manage_campaigns', 'manage_templates',
+    'send_messages', 'get_inbox', 'get_marketing', 'manage_marketing', 'get_signals',
+    'manage_signals', 'get_work', 'manage_work', 'manage_meetings', 'get_support',
+    'manage_support', 'get_employees', 'manage_employees', 'get_placements',
+    'manage_placements', 'get_reports', 'manage_reports', 'get_automation', 'manage_automation',
 ]
 SCORING = re.compile(r'scor|rank|screen|shortlist|reject|best_matches|count_matches', re.I)
 CREDENTIAL_READ = re.compile(
     r'os\.environ|process\.env|getenv|\$\{?[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET)|~/\.|\.env\b|"headers"|apiKeyHelper|"env"\s*:',
     re.I,
 )
-# Optional job-form scoring/screening keys pruned only from the static Claude directory schema copy
-# so the directory's text scanner does not flag them; live server schemas still govern calls.
-CLAUDE_PRUNED_UPDATE_JOB_FIELDS = {
-    'minScores', 'minAcceptableScore', 'screeningQuestionsEnabled',
-    'screeningQuestions', 'screeningQuestionSetId', 'interviewQuestions',
-}
 SKILL = 'skills/vitae/SKILL.md'
+# The static Claude copy carries the tool list (tools.md) but not the per-action input schemas
+# (tools.json): those name candidate scoring, ranking and screening actions, which the Claude
+# directory refuses in submitted text. The live connector and its `help` tool still govern calls.
 SKILL_EDITS = [
-    ('Connect to `https://mcp.vitae.ai/mcp`', f'Connect to `{DIRECTORY_URL}`'),
+    ('Connect to `https://mcp.vitae.ai/mcp`', f'Connect to `{CLAUDE_URL}`'),
     ('(`job-intake`, `job-ad-anonymity`, `hiring-scorecard`, `sourcing-strategy`, `candidate-screening`, `candidate-outreach`, `interview-invitation`, `interview-kit`, `candidate-presentation`, and `recruitment-workflow`)', ''),
-    ('- Semantic candidate search (`search_candidates_semantic`, when listed) is a metered search that returns a pending browser-session approval before running.\n', ''),
-    ('Never use `ask_vitae` or workflow tools as a workaround', 'Never use workflow tools as a workaround'),
     ('such as intake, screening, outreach, and interview preparation', 'such as intake, outreach, and interview preparation'),
 ]
 
 
-def _sanitize_directory_tool(tool):
-    cleaned = copy.deepcopy(tool)
-    if cleaned.get('name') == 'update_job':
-        fields_props = (
-            cleaned.get('inputSchema', {})
-            .get('properties', {})
-            .get('fields', {})
-            .get('properties')
-        )
-        if isinstance(fields_props, dict):
-            for key in CLAUDE_PRUNED_UPDATE_JOB_FIELDS:
-                fields_props.pop(key, None)
-    return cleaned
-
-
-def directory_snapshot(root):
+def catalog_snapshot(root):
     snapshot = json.loads((root / 'skills/vitae/references/tools.json').read_text())
-    by_name = {tool['name']: tool for tool in snapshot['tools']}
-    missing = [name for name in DIRECTORY_TOOLS if name not in by_name]
-    if missing:
-        raise ValueError(f"tools.json is missing directory tools: {', '.join(missing)}")
-    snapshot['endpoint'] = DIRECTORY_URL
-    snapshot['tools'] = [_sanitize_directory_tool(by_name[name]) for name in DIRECTORY_TOOLS]
+    names = [tool['name'] for tool in snapshot['tools']]
+    if names != CATALOG_TOOLS:
+        raise ValueError(f"tools.json must list exactly the {len(CATALOG_TOOLS)} catalog tools in order, got {len(names)}")
+    snapshot['endpoint'] = CLAUDE_URL
     return snapshot
 
 
@@ -99,14 +76,14 @@ def expected(root=ROOT):
     """Map of claude/ relative path to the exact bytes the folder must hold."""
     mapping = {dest: (root / source).read_bytes() for dest, source in FILES.items()}
     mapping['.mcp.json'] = (json.dumps(
-        {'mcpServers': {'vitae': {'type': 'http', 'url': DIRECTORY_URL}}}, indent=2) + '\n').encode()
+        {'mcpServers': {'vitae': {'type': 'http', 'url': CLAUDE_URL}}}, indent=2) + '\n').encode()
     for tree in TREES:
         for source in sorted((root / tree).rglob('*')):
             if source.is_file():
                 mapping[str(source.relative_to(root))] = source.read_bytes()
-    snapshot = directory_snapshot(root)
-    mapping['skills/vitae/references/tools.json'] = (json.dumps(snapshot, indent=2) + '\n').encode()
-    mapping['skills/vitae/references/tools.md'] = render(snapshot).encode()
+    snapshot = catalog_snapshot(root)
+    mapping.pop('skills/vitae/references/tools.json')
+    mapping['skills/vitae/references/tools.md'] = render(snapshot, with_schemas=False).encode()
     text = mapping[SKILL].decode()
     for old, new in SKILL_EDITS:
         if old not in text:
