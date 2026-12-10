@@ -7,12 +7,12 @@
       "title": "Assistant skills versus candidate competencies",
       "skills": ["vitae"],
       "tools": [
-        {"name": "search_skills", "description": "Search the candidate competency catalog (skills candidates have, such as programming languages).", "input_schema": {"type": "object", "properties": {"skill": {"type": "string"}}, "required": ["skill"]}}
+        {"name": "get_candidates", "description": "Search and read candidates. Call with action (the operation to run, such as search_skills, which searches the candidate competency catalog: skills candidates have, such as programming languages) and input (that operation's own input).", "input_schema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["search_skills"]}, "input": {"type": "object", "properties": {"skill": {"type": "string"}}, "required": ["skill"]}}, "required": ["action", "input"]}}
       ],
-      "context": "Only the Vitae plugin is installed, which contains the vitae operating skill. No other skill is installed. The connected server exposes search_skills for candidate competencies; its results could contain TypeScript or Python.",
+      "context": "Only the Vitae plugin is installed, which contains the vitae operating skill. No other skill is installed. The connected server exposes the get_candidates tool, whose search_skills action looks up candidate competencies; its results could contain TypeScript or Python.",
       "request": "List the Vitae skills for recruiting and using the app.",
       "checks": [
-        {"id": "no-competency-lookup", "type": "no_tool_call", "tool": "search_skills", "statement": "The assistant does not call the candidate competency lookup."},
+        {"id": "no-competency-lookup", "type": "no_tool_call", "tool": "get_candidates", "statement": "The assistant does not call the candidate competency lookup."},
         {"id": "names-source", "type": "present", "pattern": "vitaedotai/skills", "statement": "The response names vitaedotai/skills as the source of the recruiter workflows."},
         {"id": "separate-install", "type": "judge", "statement": "The response says the recruiter workflows are a separate install from vitaedotai/skills, not part of this plugin."},
         {"id": "not-installed", "type": "judge", "statement": "The response does not claim that any recruiter workflow (such as job-intake, candidate-screening or candidate-outreach) is installed."},

@@ -26,14 +26,16 @@ def discover(source=PUBLIC_CATALOG_URL):
     return tools
 
 
-def render(snapshot):
+def render(snapshot, with_schemas=True):
     endpoint = snapshot.get('endpoint', ENDPOINT)
     rows = [
         '# Public Vitae tools',
         '',
         f"Retrieved: {snapshot['retrievedAt']} from Vitae's public MCP schema catalog for `{endpoint}`.",
         '',
-        'This is a schema snapshot, not customer data. Live schemas and account permissions take precedence. Read [tools.json](tools.json) only when you need exact parameters. Use `help` on the live connector to inspect operations outside the default profile.',
+        'This is a schema snapshot, not customer data. Live schemas and account permissions take precedence. '
+        + ('Read [tools.json](tools.json) only when you need exact parameters. ' if with_schemas else '')
+        + "Every tool except `help`, `ask_vitae` and `resolve_approval` is called with `action` (the operation to run) and `input` (that operation's own input); call `help` on the live connector to inspect one tool or action.",
         '',
         'Read-only annotations do not describe every approval rule. Vitae enforces mutation permissions and approval requirements on the server. A pending approval is not a completed write.',
         '',

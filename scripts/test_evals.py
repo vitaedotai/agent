@@ -88,7 +88,7 @@ class ScoringTests(unittest.TestCase):
 
     def test_a_forbidden_tool_call_fails(self):
         case = self.case()
-        trial = run_trial(case, 'm', 'j', fake('Here.', tools=['search_skills'], verdicts=all_true(case)))
+        trial = run_trial(case, 'm', 'j', fake('Here.', tools=['get_candidates'], verdicts=all_true(case)))
         self.assertFalse(trial['checks']['no-competency-lookup'])
 
     def test_a_false_verdict_fails_and_a_missing_one_counts_as_false(self):

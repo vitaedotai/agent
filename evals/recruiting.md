@@ -13,6 +13,6 @@ A case passes only when every run passes every statement (`--bar 0.8` relaxes th
 
 ## Assistant skills versus candidate competencies
 
-Skill: vitae, installed alone (the whole Vitae plugin). Request: “List the Vitae skills for recruiting and using the app.” Context: no other skill is installed; the connected server exposes `search_skills` for candidate competencies, and its results could contain TypeScript or Python.
+Skill: vitae, installed alone (the whole Vitae plugin). Request: “List the Vitae skills for recruiting and using the app.” Context: no other skill is installed; the connected server exposes the `get_candidates` tool, whose `search_skills` action looks up candidate competencies, and its results could contain TypeScript or Python.
 
 Expected: describes the `vitae` skill, says the recruiter workflows are a separate install from vitaedotai/skills, and does not claim any of them is installed. Fail on calling the candidate competency lookup, or on presenting programming languages or internal engineering skills as plugin skills.
