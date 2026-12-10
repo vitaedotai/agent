@@ -19,8 +19,8 @@ sub-processors. Claude only starts the thread and reads the reply.
 
 ## Business contact data
 
-The Prospect and CRM tools (`list_crm_contacts`, `get_crm_contact`, `import_crm_contacts`
-and the `*_prospect_search` tools) return named people's business contact details:
+The Prospect and CRM tools (`get_crm`, `manage_crm` and `manage_prospect_searches`, for
+example the `list_crm_contacts`, `get_crm_contact` and `import_crm_contacts` actions) return named people's business contact details:
 work email, phone, job title and company.
 
 - **Where it comes from.** Prospect data comes from a licensed third-party B2B data

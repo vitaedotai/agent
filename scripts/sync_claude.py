@@ -33,21 +33,47 @@ AI_NOTICE_WORDS = ['Another AI model writes', 'run by Vitae.ai', 'third-party pr
 # listing states where the data comes from, the legal basis and how a listed person opts out.
 CONTACT_NOTICE_WORDS = ['Business contact data', 'Where it comes from', 'Legal basis', 'How to be removed']
 
-# The Claude listing connects to the directory profile of the hosted connector, which omits
-# every candidate scoring, ranking and screening tool (the directory refuses those). This list
-# mirrors MCP_DIRECTORY_OPERATION_NAMES in Gateway-Ventures/vitae.ai
-# (packages/interfaces/src/api/agent/agent-mcp-profiles.ts): the default recruiting catalog
-# without ask_vitae or search_candidates_semantic. Keep it in step with that constant.
-DIRECTORY_URL = 'https://mcp.vitae.ai/mcp?profile=directory&uiHost=claude'
-DIRECTORY_TOOLS = [
-    'help', 'agent_status', 'resolve_approval', 'list_threads', 'get_thread', 'create_thread',
-    'list_jobs', 'get_job', 'create_job_draft', 'update_job', 'search_ats_candidates',
-    'get_candidate', 'create_candidate', 'list_candidates_in_pipeline', 'move_application',
-    'list_clients', 'get_client', 'list_crm_contacts', 'get_crm_contact', 'import_crm_contacts',
-    'create_prospect_search', 'preview_prospect_search', 'estimate_prospect_search',
-    'approve_prospect_search', 'list_tasks', 'get_task', 'create_task', 'create_candidate_note',
-    'get_dashboard',
-]
+# The hosted connector now serves one catalog to every client, so the Claude directory copy is cut
+# down here instead of by a connection profile. The copy keeps the tools and actions below, the
+# default recruiting set without candidate scoring, ranking and screening operations, Ask Vitae and
+# semantic candidate search (the directory refuses those). The live connector still lists every
+# entitled action, so a directory reviewer who connects will see more than this copy shows.
+DIRECTORY_URL = 'https://mcp.vitae.ai/mcp?uiHost=claude'
+DIRECTORY_TOOLS = {
+    'help': None,
+    'resolve_approval': None,
+    'get_workspace': ['agent_status', 'get_dashboard'],
+    'get_threads': ['list_threads', 'get_thread'],
+    'manage_threads': ['create_thread'],
+    'get_candidates': ['search_ats_candidates', 'get_candidate'],
+    'manage_candidates': ['create_candidate'],
+    'get_jobs': ['list_jobs', 'get_job', 'list_candidates_in_pipeline'],
+    'manage_jobs': ['create_job_draft', 'update_job', 'move_application'],
+    'get_crm': ['list_clients', 'get_client', 'list_crm_contacts', 'get_crm_contact'],
+    'manage_crm': ['import_crm_contacts'],
+    'manage_prospect_searches': [
+        'create_prospect_search', 'preview_prospect_search', 'estimate_prospect_search',
+        'approve_prospect_search',
+    ],
+    'get_work': ['list_tasks', 'get_task'],
+    'manage_work': ['create_task', 'create_candidate_note'],
+}
+# The live descriptions summarise every action in the tool, including the ones cut from the copy.
+DIRECTORY_DESCRIPTIONS = {
+    'resolve_approval': 'Resolve one pending approval you own: approve or decline a change Vitae is holding for a person to confirm.',
+    'get_workspace': 'Read the workspace: the dashboard and the connection status.',
+    'get_threads': 'List Vitae assistant threads, or read one.',
+    'manage_threads': 'Create a Vitae assistant thread.',
+    'get_candidates': 'Search and read saved candidates: profiles and details.',
+    'manage_candidates': 'Create a candidate.',
+    'get_jobs': 'Read jobs and their pipelines: the job list, one job, and the candidates in a job.',
+    'manage_jobs': 'Create a job draft, update a job, and move an application between pipeline stages.',
+    'get_crm': 'Read the CRM: clients and their contacts.',
+    'manage_crm': 'Import contacts into the CRM.',
+    'manage_prospect_searches': 'Create, preview, estimate and approve a prospect search.',
+    'get_work': 'Read daily work: tasks.',
+    'manage_work': 'Create a task or a candidate note.',
+}
 SCORING = re.compile(r'scor|rank|screen|shortlist|reject|best_matches|count_matches', re.I)
 CREDENTIAL_READ = re.compile(
     r'os\.environ|process\.env|getenv|\$\{?[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET)|~/\.|\.env\b|"headers"|apiKeyHelper|"env"\s*:',
@@ -63,24 +89,68 @@ SKILL = 'skills/vitae/SKILL.md'
 SKILL_EDITS = [
     ('Connect to `https://mcp.vitae.ai/mcp`', f'Connect to `{DIRECTORY_URL}`'),
     ('(`job-intake`, `job-ad-anonymity`, `hiring-scorecard`, `sourcing-strategy`, `candidate-screening`, `candidate-outreach`, `interview-invitation`, `interview-kit`, `candidate-presentation`, and `recruitment-workflow`)', ''),
-    ('- Semantic candidate search (`search_candidates_semantic`, when listed) is a metered search that returns a pending browser-session approval before running.\n', ''),
+    ('- Semantic candidate search (`manage_candidates` with `action` `search_candidates_semantic`, when listed) is a metered search that returns a pending browser-session approval before running.\n', ''),
+    ('It is one catalog: `help`, `ask_vitae`, `resolve_approval` and task tools', 'It is one catalog: `help`, `resolve_approval` and task tools'),
     ('Never use `ask_vitae` or workflow tools as a workaround', 'Never use workflow tools as a workaround'),
     ('such as intake, screening, outreach, and interview preparation', 'such as intake, outreach, and interview preparation'),
 ]
 
 
-def _sanitize_directory_tool(tool):
+def _refs(node, found):
+    if isinstance(node, dict):
+        ref = node.get('$ref')
+        if isinstance(ref, str) and ref.startswith('#/$defs/'):
+            found.add(ref[len('#/$defs/'):])
+        for value in node.values():
+            _refs(value, found)
+    elif isinstance(node, list):
+        for value in node:
+            _refs(value, found)
+
+
+def _drop_unused_defs(schema):
+    defs = schema.get('$defs')
+    if not isinstance(defs, dict):
+        return
+    body = {key: value for key, value in schema.items() if key != '$defs'}
+    used, pending = set(), set()
+    _refs(body, pending)
+    while pending:
+        name = pending.pop()
+        if name in used or name not in defs:
+            continue
+        used.add(name)
+        _refs(defs[name], pending)
+    kept = {key: value for key, value in defs.items() if key in used}
+    if kept:
+        schema['$defs'] = kept
+    else:
+        schema.pop('$defs')
+
+
+def _sanitize_directory_tool(tool, actions):
     cleaned = copy.deepcopy(tool)
-    if cleaned.get('name') == 'update_job':
-        fields_props = (
-            cleaned.get('inputSchema', {})
-            .get('properties', {})
-            .get('fields', {})
-            .get('properties')
-        )
-        if isinstance(fields_props, dict):
-            for key in CLAUDE_PRUNED_UPDATE_JOB_FIELDS:
-                fields_props.pop(key, None)
+    if actions is None:
+        return cleaned
+    if cleaned['name'] in DIRECTORY_DESCRIPTIONS:
+        cleaned['description'] = DIRECTORY_DESCRIPTIONS[cleaned['name']]
+    schema = cleaned['inputSchema']
+    props = schema['properties']
+    missing = [name for name in actions if name not in props['action']['enum']]
+    if missing:
+        raise ValueError(f"{tool['name']} no longer has actions: {', '.join(missing)}")
+    props['action']['enum'] = list(actions)
+    variants = [v for v in props['input']['anyOf'] if v.get('title') in actions]
+    if len(variants) != len(actions):
+        raise ValueError(f"{tool['name']} input variants do not match its actions")
+    props['input']['anyOf'] = variants
+    for variant in variants:
+        if variant.get('title') == 'update_job':
+            fields = variant.get('properties', {}).get('fields', {}).get('properties')
+            if isinstance(fields, dict):
+                for key in CLAUDE_PRUNED_UPDATE_JOB_FIELDS:
+                    fields.pop(key, None)
+    _drop_unused_defs(schema)
     return cleaned
 
 
@@ -91,7 +161,9 @@ def directory_snapshot(root):
     if missing:
         raise ValueError(f"tools.json is missing directory tools: {', '.join(missing)}")
     snapshot['endpoint'] = DIRECTORY_URL
-    snapshot['tools'] = [_sanitize_directory_tool(by_name[name]) for name in DIRECTORY_TOOLS]
+    snapshot['tools'] = [
+        _sanitize_directory_tool(by_name[name], actions) for name, actions in DIRECTORY_TOOLS.items()
+    ]
     return snapshot
 
 

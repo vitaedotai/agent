@@ -48,27 +48,33 @@ class ValidationTests(unittest.TestCase):
         path.write_bytes(b'\x89PNG')
         self.assertTrue(any('icon.png' in error for error in validate(self.root)))
 
-    def test_claude_folder_uses_directory_profile_without_scoring_tools(self):
+    def test_claude_folder_copy_has_no_scoring_actions(self):
         folder=self.root/'claude'
         url=json.loads((folder/'.mcp.json').read_text())['mcpServers']['vitae']['url']
         self.assertEqual(url,DIRECTORY_URL)
         snapshot=json.loads((folder/'skills/vitae/references/tools.json').read_text())
         self.assertEqual(snapshot['endpoint'],DIRECTORY_URL)
-        names=[t['name'] for t in snapshot['tools']]
-        self.assertEqual(names,DIRECTORY_TOOLS)
-        self.assertNotIn('ask_vitae',names)
-        self.assertNotIn('search_candidates_semantic',names)
-        self.assertNotIn('get_best_matches',names)
-        self.assertNotIn('count_matches',names)
-        text=(folder/'skills/vitae/SKILL.md').read_text()
-        self.assertNotIn('get_best_matches',text)
-        self.assertNotIn('ask_vitae',text)
-        self.assertNotIn('search_candidates_semantic',text)
+        tools={t['name']:t for t in snapshot['tools']}
+        self.assertEqual(list(tools),list(DIRECTORY_TOOLS))
+        self.assertNotIn('ask_vitae',tools)
+        for name,actions in DIRECTORY_TOOLS.items():
+            if actions is None:
+                continue
+            props=tools[name]['inputSchema']['properties']
+            self.assertEqual(props['action']['enum'],actions)
+            self.assertEqual([v['title'] for v in props['input']['anyOf']],actions)
+        text=json.dumps(snapshot)
+        for word in ('get_best_matches','count_matches','search_candidates_semantic','minAcceptableScore','screeningQuestions'):
+            self.assertNotIn(word,text)
+        skill=(folder/'skills/vitae/SKILL.md').read_text()
+        self.assertNotIn('ask_vitae',skill)
+        self.assertNotIn('get_best_matches',skill)
+        self.assertNotIn('search_candidates_semantic',skill)
 
     def test_claude_sync_fails_if_directory_tool_missing_from_snapshot(self):
         path=self.root/'skills/vitae/references/tools.json'
         data=json.loads(path.read_text())
-        data['tools']=[t for t in data['tools'] if t['name']!='create_task']
+        data['tools']=[t for t in data['tools'] if t['name']!='manage_work']
         path.write_text(json.dumps(data))
         self.assertTrue(any('missing directory tools' in error for error in validate(self.root)))
 

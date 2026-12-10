@@ -97,13 +97,13 @@ Inspect the live tool catalog before taking an action; available tools depend on
 
 ## Verification and privacy
 
-Check the live catalog and verify authenticated workspace status and job-list reads in the intended workspace (`agent_status` and `list_jobs` when listed). Tool listing alone is insufficient. See [compatibility and acceptance](docs/compatibility.md), [data handling](docs/privacy.md), and [the operating skill](skills/vitae/SKILL.md).
+Check the live catalog and verify authenticated workspace status and job-list reads in the intended workspace (`get_workspace` with `action` `agent_status`, and `get_jobs` with `action` `list_jobs`, when listed). Tool listing alone is insufficient. See [compatibility and acceptance](docs/compatibility.md), [data handling](docs/privacy.md), and [the operating skill](skills/vitae/SKILL.md).
 
 No local daemon, hooks, or telemetry are installed by this package. Tool arguments go to Vitae's hosted MCP service and its API. Your AI client also handles the conversation according to its own settings.
 
 ## Build a directory upload
 
-Run `python3 scripts/package.py` to build `build/vitae-0.4.3.zip`. It contains the portable manifest, MCP configuration, the `vitae` skill, public reference files, and static assets. It does not include or download the recruiter workflows. A built package is not directory approval; publisher verification and client acceptance are separate checks.
+Run `python3 scripts/package.py` to build `build/vitae-0.5.0.zip`. It contains the portable manifest, MCP configuration, the `vitae` skill, public reference files, and static assets. It does not include or download the recruiter workflows. A built package is not directory approval; publisher verification and client acceptance are separate checks.
 
 [Vitae.ai](https://vitae.ai) · [MCP setup](https://mcp.vitae.ai) · [Documentation](https://docs.vitae.ai/reference/mcp) · [Contributing](CONTRIBUTING.md)
 

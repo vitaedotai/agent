@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+The hosted connector now serves one catalog of 39 tools to every client, replacing the per-operation tool list and its profiles. Each task tool takes an `action`, the operation to run, and an `input` with that operation's fields (for example `get_jobs` with `action` `list_jobs`); `manage_*` tools also take an optional `requestId` for safe retries. The old per-operation names such as `list_jobs` are now actions. `?profile=` and `?toolsets=` no longer change the catalog.
+
+- The `vitae` skill, `skills/vitae/references/tools.json` and `tools.md` follow the new catalog (refreshed from the live schema). The skill's connection check uses `get_workspace` with `action` `agent_status` and `get_jobs` with `action` `list_jobs`.
+- `claude/` connects to `https://mcp.vitae.ai/mcp?uiHost=claude`. Its static tool copy is now cut down by `scripts/sync_claude.py`: it keeps the same 29 operations the earlier directory profile listed, grouped under the new tools, and leaves out candidate scoring, ranking and screening actions, Ask Vitae and semantic candidate search. The live connector lists every action the account is entitled to, so a reviewer who connects will see more than the copy shows. Directory review is still pending.
+- `plugin.json` evaluation examples and the verification steps name the new tools and actions.
+
 ## 0.4.3
 
 The Claude directory accepted the 0.4.2 contact-data notice (that finding is fixed) but refused it for a new blocking finding: "Images or fonts that can't be checked": remove the images and fonts the plugin doesn't need, or keep them as they are in the live version. The first listing has no live version, so `claude/` no longer ships `.claude-plugin/icon.png`; `scripts/sync_claude.py` no longer copies it and refuses any image in `claude/`. The listing icon the directory shows today is the publisher picture, read when the submission was created. The root icon and `assets/` are unchanged for other clients.
