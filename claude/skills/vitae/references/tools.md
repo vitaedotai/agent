@@ -1,6 +1,6 @@
 # Public Vitae tools
 
-Retrieved: 2026-12-10T08:00:51.736683+00:00 from Vitae's public MCP schema catalog; this list is what `https://mcp.vitae.ai/mcp/claude` offers.
+Retrieved: 2026-12-11T19:19:04.688401+00:00 from Vitae's public MCP schema catalog; this list is what `https://mcp.vitae.ai/mcp/claude` offers.
 
 This is a schema snapshot, not customer data. Live schemas and account permissions take precedence. Every tool except `help` and `resolve_approval` is called with `action` (the operation to run) and `input` (that operation's own input); call `help` on the live connector to inspect one tool or action.
 

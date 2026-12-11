@@ -1,6 +1,6 @@
 # Public Vitae tools
 
-Retrieved: 2026-12-10T08:00:51.736683+00:00 from Vitae's public MCP schema catalog for `https://mcp.vitae.ai/mcp`.
+Retrieved: 2026-12-11T19:19:04.688401+00:00 from Vitae's public MCP schema catalog for `https://mcp.vitae.ai/mcp`.
 
 This is a schema snapshot, not customer data. Live schemas and account permissions take precedence. Read [tools.json](tools.json) only when you need exact parameters. Every tool except `help`, `ask_vitae` and `resolve_approval` is called with `action` (the operation to run) and `input` (that operation's own input); call `help` on the live connector to inspect one tool or action.
 
@@ -17,7 +17,7 @@ Read-only annotations do not describe every approval rule. Vitae enforces mutati
 | `get_candidates` | Yes | Search and read candidates: profiles, resumes, pools, tags, duplicates, imports, reference checks and documents. |
 | `manage_candidates` | No | Create, update, tag, pool, merge, import or delete candidates, request reference checks, and run the metered candidate searches (by meaning, or a LinkedIn profile lookup). |
 | `get_jobs` | Yes | Read jobs, job description templates and the pipeline: candidates in a job, the board, best matches, summaries and counts. |
-| `manage_jobs` | No | Create a job draft, update or delete a job, manage job description templates, and move applications between pipeline stages. |
+| `manage_jobs` | No | Create, update or delete jobs, manage job description templates, add candidates to a job, and move applications between pipeline stages. |
 | `get_interviews` | Yes | Read interviews: scheduled interviews, a candidate’s interviews, responses, interviewers, free slots, question sets and invite previews. |
 | `manage_interviews` | No | Invite a candidate to interview, schedule in bulk, reschedule or cancel, submit a response, or update a question set. |
 | `get_crm` | Yes | Read the CRM: clients, companies, contacts, contact lists, deals, supplier agencies, the inbox, and email lookup estimates and history. |
