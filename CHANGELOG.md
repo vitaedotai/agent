@@ -2,7 +2,7 @@
 
 ## 0.5.2
 
-Resubmission for the Claude directory. The directory scan of 0.5.1 (3b5e1fc) passed and both content findings are gone; it is refused only because earlier versions failed, which a new version alone does not clear (it needs an appeal). This version carries the MCP action polish made on the Vitae side after 0.5.1 (draft: the refreshed `claude/skills/vitae/references/tools.md` is added when that lands). The connector stays `https://mcp.vitae.ai/mcp/claude`; every other client keeps `https://mcp.vitae.ai/mcp`.
+Resubmission for the Claude directory. The directory scan of 0.5.1 (3b5e1fc) passed and both content findings are gone; it is refused only because earlier versions failed, which a new version alone does not clear (it needs an appeal). This version carries the MCP result polish made in Gateway-Ventures/vitae.ai 15161: `export_report` returns a download link into the app instead of the file contents, every tool result is capped at 40,000 characters with a paging note, `list_jobs` pages, and `help` listings name actions only. `skills/vitae/references/tools.json` and `tools.md` are refreshed from that catalog. The `claude/` tool list is unchanged apart from its retrieval date: the directory connector `https://mcp.vitae.ai/mcp/claude` still has no `export_report` and no scoring, ranking, screening, sending or campaign tools. Every other client keeps `https://mcp.vitae.ai/mcp`.
 
 ## 0.5.1
 
