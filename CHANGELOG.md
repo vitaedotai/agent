@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1
+
+The Claude directory refused 0.5.0 with two blocking findings, "Job candidates scored, ranked or screened" and "Cold outreach that is silent on opt-outs". The cause was the single 39-tool catalog (0.5.0): once profiles were gone, the connector the plugin listed again offered candidate matching, semantic candidate search, campaigns, messages and signals. Vitae now serves a connector with a ceiling at `https://mcp.vitae.ai/mcp/claude` (Gateway-Ventures/vitae.ai, `MCP_CLAUDE_DIRECTORY_OPERATION_NAMES`): the same task tools with only the operations the directory accepted before, and no `ask_vitae`. `claude/.mcp.json` and `claude/README.md` point at it, `claude/skills/vitae/references/tools.md` lists only those tools and actions (`DIRECTORY_TOOLS` in `scripts/sync_claude.py`), and `claude/skills/vitae/SKILL.md` is generated from `claude-skill/SKILL.template.md`, written for that list. `claude/README.md` says the connector does not rate, order or screen candidates and does not send messages. Every other client keeps `https://mcp.vitae.ai/mcp` and the whole catalog.
+
 ## 0.5.0
 
 Connection setup uses `get_workspace` with action `agent_status`, with `get_work` / `list_tasks` as the visible read, so a workspace without jobs or candidates can connect. First-step suggestions follow the available modules and actions. Area-off answers do not restart sign-in. This carries the connection fix forward using the current task-tool API.

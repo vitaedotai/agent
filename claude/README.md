@@ -3,7 +3,7 @@
 This folder is the Vitae plugin as submitted to the Claude directory. It holds
 the hosted connector (`.mcp.json`) and the `vitae` skill, and nothing else.
 
-- Connector: `https://mcp.vitae.ai/mcp?uiHost=claude`, signed in with Vitae OAuth. No API key
+- Connector: `https://mcp.vitae.ai/mcp/claude`, signed in with Vitae OAuth. No API key
   or other credential is stored or read from your machine.
 - Skill: `skills/vitae` operates a Vitae workspace through that connector.
 - Changes that need a person (sends, charges, contracts) wait for approval in Vitae.
@@ -11,17 +11,23 @@ the hosted connector (`.mcp.json`) and the `vitae` skill, and nothing else.
 ## Another AI model writes some answers
 
 Most tools return records from your Vitae workspace and Claude writes the answer.
-`ask_vitae` and the assistant threads (`get_threads` and `manage_threads`, with
-actions such as `get_thread` and `create_thread`) are different: an Ask Vitae
-question or thread is answered by the Vitae assistant, an AI assistant run by
-Vitae.ai, not by Claude. Vitae.ai runs it on AI models from third-party
-providers, which the Vitae privacy policy (https://vitae.ai/privacy) lists as
-sub-processors. Claude only starts the question or thread and reads the reply.
+The assistant threads (`get_threads` and `manage_threads`, with the actions
+`list_threads`, `get_thread` and `create_thread`) are different: an Ask Vitae
+thread is answered by the Vitae assistant, an AI assistant run by Vitae.ai, not
+by Claude. Vitae.ai runs it on AI models from third-party providers, which the
+Vitae privacy policy (https://vitae.ai/privacy) lists as sub-processors. Claude
+only starts the thread and reads the reply.
+
+## What this connector does not do
+
+This connector reads and edits records and prepares drafts: search, record-keeping
+and pipeline moves. It does not send messages or run outreach campaigns; the
+people in your workspace decide who to contact and send from Vitae itself.
 
 ## Business contact data
 
-The Prospect and CRM tools (`get_crm` with actions such as `list_crm_contacts` and
-`get_crm_contact`, `manage_crm` with action `import_crm_contacts`, `get_prospects`, and
+The CRM and Prospect tools (`get_crm` with the actions `list_crm_contacts` and
+`get_crm_contact`, `manage_crm` with action `import_crm_contacts`, and
 `manage_prospect_searches` with the `*_prospect_search` actions) return named people's business contact details:
 work email, phone, job title and company.
 

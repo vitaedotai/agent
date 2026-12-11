@@ -7,7 +7,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 from validate import validate, ROOT
 from package import package
-from sync_claude import CATALOG_TOOLS, CLAUDE_URL
+from sync_claude import CATALOG_TOOLS, CLAUDE_URL, DIRECTORY_TOOLS
 
 class ValidationTests(unittest.TestCase):
     def setUp(self):
@@ -48,15 +48,23 @@ class ValidationTests(unittest.TestCase):
         path.write_bytes(b'\x89PNG')
         self.assertTrue(any('icon.png' in error for error in validate(self.root)))
 
-    def test_claude_folder_uses_the_single_catalog_without_profiles(self):
+    def test_claude_folder_uses_the_directory_connector_without_profiles(self):
         folder=self.root/'claude'
         url=json.loads((folder/'.mcp.json').read_text())['mcpServers']['vitae']['url']
+        self.assertEqual(url,'https://mcp.vitae.ai/mcp/claude')
         self.assertEqual(url,CLAUDE_URL)
         self.assertNotIn('profile',url)
         self.assertEqual(len(CATALOG_TOOLS),39)
         listing=(folder/'skills/vitae/references/tools.md').read_text()
-        for name in CATALOG_TOOLS:
+        listed=[name for name,_,_,_ in DIRECTORY_TOOLS]
+        self.assertEqual(listed,['help','resolve_approval','get_workspace','get_threads','manage_threads','get_candidates','manage_candidates','get_jobs','manage_jobs','get_crm','manage_crm','manage_prospect_searches','get_work','manage_work'])
+        for name in listed:
             self.assertIn(f'| `{name}` |',listing)
+        # The directory connector offers neither these tools nor their wording.
+        for name in ['ask_vitae','get_outreach','manage_campaigns','send_messages','get_signals','manage_signals','get_reports','manage_marketing']:
+            self.assertNotIn(f'`{name}`',listing)
+        for text in [(folder/'skills/vitae/SKILL.md').read_text(),listing]:
+            self.assertNotRegex(text,r'(?i)ask_vitae|send_messages|manage_campaigns|semantic|best matches')
         for text in [(folder/'skills/vitae/SKILL.md').read_text(),listing,(folder/'README.md').read_text()]:
             self.assertNotRegex(text,r'(?i)profile=|toolset|default profile|full profile')
         self.assertFalse((folder/'skills/vitae/references/tools.json').exists())
