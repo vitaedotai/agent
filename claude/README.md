@@ -31,9 +31,9 @@ The CRM and Prospect tools (`get_crm` with the actions `list_crm_contacts` and
 `manage_prospect_searches` with the `*_prospect_search` actions) return named people's business contact details:
 work email, phone, job title and company.
 
-- **Where it comes from.** Prospect data comes from a licensed third-party B2B data
-  provider (Explorium) and public business profiles. CRM contacts are entered or imported
-  by the customer using Vitae.
+- **Where it comes from.** Prospect data comes from public business profiles and
+  licensed business data providers, including RevenueBase. Customers enter or
+  import their own CRM contacts into Vitae.
 - **Legal basis.** Vitae and its customers rely on legitimate interests (Article 6(1)(f)
   of the UK and EU GDPR) to hold and use business contact data for recruitment and
   business-development outreach.
@@ -41,6 +41,6 @@ work email, phone, job title and company.
   rights, through the request form in the Vitae Trust Centre:
   https://vitae.ai/trust#documents. The privacy policy is at https://vitae.ai/privacy.
 
-The folder is generated from the repository root by `scripts/sync_claude.py`.
-Edit the root files, not this folder. Recruiter workflow skills are a separate
+The sync script preserves this README and generates the other files in this
+folder from the repository root. Recruiter workflow skills are a separate
 free install: https://github.com/vitaedotai/skills
