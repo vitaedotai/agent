@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+
+Rescan for the Claude directory after a server fix; the plugin content is unchanged. The directory connector `https://mcp.vitae.ai/mcp/claude` listed no scoring or ranking tools, but some of its job reads still returned AI match data. Since Vitae's 0.3.27 release (13 December 2026), `get_job` no longer offers `includeMatches` and refuses it, job applicant and pipeline reads no longer carry match scores or screening verdicts, and applications list newest first instead of best match first. Every other client keeps `https://mcp.vitae.ai/mcp` unchanged.
+
 ## 0.5.2
 
 Resubmission for the Claude directory. The directory scan of 0.5.1 (3b5e1fc) passed and both content findings are gone; it is refused only because earlier versions failed, which a new version alone does not clear (it needs an appeal). This version carries the MCP result polish made in Gateway-Ventures/vitae.ai 15161: `export_report` returns a download link into the app instead of the file contents, every tool result is capped at 40,000 characters with a paging note, `list_jobs` pages, and `help` listings name actions only. `skills/vitae/references/tools.json` and `tools.md` are refreshed from that catalog. The `claude/` tool list is unchanged apart from its retrieval date: the directory connector `https://mcp.vitae.ai/mcp/claude` still has no `export_report` and no scoring, ranking, screening, sending or campaign tools. Every other client keeps `https://mcp.vitae.ai/mcp`.
