@@ -57,14 +57,14 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(len(CATALOG_TOOLS),39)
         listing=(folder/'skills/vitae/references/tools.md').read_text()
         listed=[name for name,_,_,_ in DIRECTORY_TOOLS]
-        self.assertEqual(listed,['help','resolve_approval','get_workspace','get_threads','manage_threads','get_candidates','manage_candidates','get_jobs','manage_jobs','get_crm','manage_crm','manage_prospect_searches','get_work','manage_work'])
+        self.assertEqual(listed,['help','get_workspace','get_candidates','get_jobs','manage_jobs','get_crm','get_work','manage_work'])
         for name in listed:
             self.assertIn(f'| `{name}` |',listing)
         # The directory connector offers neither these tools nor their wording.
-        for name in ['ask_vitae','get_outreach','manage_campaigns','send_messages','get_signals','manage_signals','get_reports','manage_marketing']:
+        for name in ['ask_vitae','resolve_approval','get_threads','manage_threads','manage_candidates','manage_crm','manage_prospect_searches','get_outreach','manage_campaigns','send_messages','get_signals','manage_signals','get_reports','manage_marketing']:
             self.assertNotIn(f'`{name}`',listing)
         for text in [(folder/'skills/vitae/SKILL.md').read_text(),listing]:
-            self.assertNotRegex(text,r'(?i)ask_vitae|send_messages|manage_campaigns|semantic|best matches')
+            self.assertNotRegex(text,r'(?i)ask_vitae|resolve_approval|get_threads|manage_threads|manage_candidates|manage_crm|manage_prospect_searches|send_messages|manage_campaigns|semantic|best matches')
         for text in [(folder/'skills/vitae/SKILL.md').read_text(),listing,(folder/'README.md').read_text()]:
             self.assertNotRegex(text,r'(?i)profile=|toolset|default profile|full profile')
         self.assertFalse((folder/'skills/vitae/references/tools.json').exists())
@@ -93,10 +93,15 @@ class ValidationTests(unittest.TestCase):
         path.write_text(path.read_text()+'\nRanks candidates by score.\n')
         self.assertTrue(any('scoring, ranking or screening' in error for error in validate(self.root)))
 
-    def test_claude_folder_needs_ai_model_notice(self):
+    def test_claude_folder_needs_no_second_ai_notice(self):
         path=self.root/'claude/README.md'
-        path.write_text(path.read_text().replace('Another AI model writes','Some answers'))
-        self.assertTrue(any('another AI model' in error for error in validate(self.root)))
+        path.write_text(path.read_text().replace('Does not pass requests to another AI model','Some answers'))
+        self.assertTrue(any('no second AI model' in error for error in validate(self.root)))
+
+    def test_claude_folder_needs_working_removal_route(self):
+        path=self.root/'claude/README.md'
+        path.write_text(path.read_text().replace('vitae.ai/data-removal','vitae.ai/trust#documents'))
+        self.assertTrue(any('vitae.ai/data-removal' in error for error in validate(self.root)))
 
     def test_claude_folder_refuses_scripts(self):
         (self.root/'claude/helper.py').write_text('print(1)')

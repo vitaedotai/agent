@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4
+
+Narrowed the Claude directory submission (`claude/`) to match the tightened `https://mcp.vitae.ai/mcp/claude` connector surface (8 tools, 15 operations): workspace dashboard, ATS candidate search and read (exact word match only), job and pipeline reads (newest application first, explicit field allowlist), CRM client and contact reads, task reads, job draft creation, task creation (without email reminders), candidate note creation, and `help`. Ask Vitae threads, approvals, prospecting, CRM imports, candidate creation, job updates and pipeline stage moves are not exposed on `/mcp/claude` (they remain on `https://mcp.vitae.ai/mcp`). Updated `claude/README.md`, `.claude-plugin/plugin.json` and `claude-skill/SKILL.template.md` to state exact tool capabilities, that no second AI model runs on `/mcp/claude`, business contact data sources (customer workspaces, public profiles and licensed providers including RevenueBase, Exa, FindyMail and CoreSignal), UK/EU GDPR Art. 6(1)(f) legal basis, and the working removal route at `https://www.vitae.ai/data-removal` and `support@vitae.ai`. Every other client keeps `https://mcp.vitae.ai/mcp` unchanged.
+
 ## 0.5.3
 
 Rescan for the Claude directory after a server fix; the plugin content is unchanged. The directory connector `https://mcp.vitae.ai/mcp/claude` listed no scoring or ranking tools, but some of its job reads still returned AI match data. Since Vitae's 0.3.27 release (13 December 2026), `get_job` no longer offers `includeMatches` and refuses it, job applicant and pipeline reads no longer carry match scores or screening verdicts, and applications list newest first instead of best match first. Every other client keeps `https://mcp.vitae.ai/mcp` unchanged.
