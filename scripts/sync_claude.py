@@ -25,12 +25,19 @@ TREES = ['skills/vitae']
 # the live version, and a first listing has no live version.
 ALLOWED = {'.md', '.txt', '.json', '.yaml', '.yml'}
 README = 'claude/README.md'
-# The directory refuses a product that passes the request to another AI model unless the README or
-# listing says so and names who runs it (Ask Vitae threads are answered by Vitae's own assistant).
-AI_NOTICE_WORDS = ['Another AI model writes', 'run by Vitae.ai', 'third-party providers']
+# The directory connector exposes no Ask Vitae thread tools, so no second AI model runs there;
+# the README must state that clearly.
+NO_SECOND_AI_WORDS = ['Does not pass requests to another AI model', 'not exposed on this connector']
 # The directory refuses tools that return named people's business contacts unless the README or
 # listing states where the data comes from, the legal basis and how a listed person opts out.
-CONTACT_NOTICE_WORDS = ['Business contact data', 'Where it comes from', 'Legal basis', 'How to be removed']
+CONTACT_NOTICE_WORDS = [
+    'Business contact data',
+    'Where it comes from',
+    'Legal basis',
+    'How to be removed',
+    'vitae.ai/data-removal',
+    'support@vitae.ai',
+]
 
 # The plain connector (https://mcp.vitae.ai/mcp) lists one catalog of 39 tools (help, ask_vitae,
 # resolve_approval and 36 task tools); profiles and toolsets no longer exist. This list is the
@@ -52,26 +59,23 @@ CATALOG_TOOLS = [
     'manage_support', 'get_employees', 'manage_employees', 'get_placements',
     'manage_placements', 'get_reports', 'manage_reports', 'get_automation', 'manage_automation',
 ]
-# What the /mcp/claude connector lists: tool, read-only hint, purpose, actions. Keep it in step with
-# the surface in Gateway-Ventures/vitae.ai (a spec there compares the live listing with its list).
+# What the /mcp/claude connector lists: tool, read-only hint, purpose, actions.
 DIRECTORY_TOOLS = [
     ('help', None, None, []),
-    ('resolve_approval', None, None, ['resolve_approval']),
-    ('get_workspace', True, 'Read the workspace dashboard and the status of the Vitae assistant.', ['agent_status', 'get_dashboard']),
-    ('get_threads', True, 'List Vitae assistant threads, or read one.', ['list_threads', 'get_thread']),
-    ('manage_threads', False, 'Create a Vitae assistant thread.', ['create_thread']),
+    ('get_workspace', True, 'Read the workspace dashboard.', ['get_dashboard']),
     ('get_candidates', True, 'Search the candidates saved in the ATS and read one candidate.', ['search_ats_candidates', 'get_candidate']),
-    ('manage_candidates', False, 'Create a candidate.', ['create_candidate']),
-    ('get_jobs', True, 'Read jobs, job description templates and the pipeline: candidates in a job, summaries and counts.', ['list_jobs', 'get_job', 'list_candidates_in_pipeline']),
-    ('manage_jobs', False, 'Create a job draft, update a job, and move applications between pipeline stages.', ['create_job_draft', 'update_job', 'move_application']),
+    ('get_jobs', True, "Read jobs and the candidates in a job's pipeline, newest application first.", ['list_jobs', 'get_job', 'list_candidates_in_pipeline']),
+    ('manage_jobs', False, 'Create a job draft.', ['create_job_draft']),
     ('get_crm', True, 'Read the CRM: clients and client contacts.', ['list_clients', 'get_client', 'list_crm_contacts', 'get_crm_contact']),
-    ('manage_crm', False, 'Import contacts into the CRM.', ['import_crm_contacts']),
-    ('manage_prospect_searches', False, 'Create, preview, estimate and approve a prospect search.', ['create_prospect_search', 'preview_prospect_search', 'estimate_prospect_search', 'approve_prospect_search']),
     ('get_work', True, 'Read daily work: tasks.', ['list_tasks', 'get_task']),
     ('manage_work', False, 'Create tasks and candidate notes.', ['create_task', 'create_candidate_note']),
 ]
 SKILL_TEMPLATE = 'claude-skill/SKILL.template.md'
 SCORING = re.compile(r'scor|rank|screen|shortlist|reject|best_matches|count_matches', re.I)
+REMOVED_DIRECTORY_TOOLS = re.compile(
+    r'resolve_approval|ask_vitae|get_threads|manage_threads|manage_candidates|manage_crm|manage_prospect_searches|move_application|update_job|import_crm_contacts|agent_status',
+    re.I,
+)
 CREDENTIAL_READ = re.compile(
     r'os\.environ|process\.env|getenv|\$\{?[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET)|~/\.|\.env\b|"headers"|apiKeyHelper|"env"\s*:',
     re.I,
@@ -94,9 +98,9 @@ def directory_tools_md(snapshot):
         '',
         f"Retrieved: {snapshot['retrievedAt']} from Vitae's public MCP schema catalog; this list is what `{CLAUDE_URL}` offers.",
         '',
-        "This is a schema snapshot, not customer data. Live schemas and account permissions take precedence. Every tool except `help` and `resolve_approval` is called with `action` (the operation to run) and `input` (that operation's own input); call `help` on the live connector to inspect one tool or action.",
+        "This is a schema snapshot, not customer data. Live schemas and account permissions take precedence. Every tool except `help` is called with `action` (the operation to run) and `input` (that operation's own input); call `help` on the live connector to inspect one tool or action.",
         '',
-        'Read-only annotations do not describe every approval rule. Vitae enforces mutation permissions and approval requirements on the server. A pending approval is not a completed write.',
+        'Vitae enforces read and write permissions on the server. On this connector, `manage_jobs` (`create_job_draft`) and `manage_work` (`create_task`, `create_candidate_note`) save immediately without waiting for approval; sending, publishing, deleting, paying and access changes stay in Vitae.',
         '',
         '| Tool | Read-only hint | Purpose |',
         '| --- | --- | --- |',
@@ -149,16 +153,20 @@ def check(root=ROOT):
         errors.append(f'{README}: missing')
     else:
         readme = ' '.join((folder / 'README.md').read_text().split())
-        if not all(word in readme for word in AI_NOTICE_WORDS):
-            errors.append(f'{README}: must say another AI model writes some answers and that Vitae.ai runs it; the Claude directory refuses a listing without that notice')
+        if not all(word in readme for word in NO_SECOND_AI_WORDS):
+            errors.append(f'{README}: must state that no second AI model runs on this connector')
         if not all(word in readme for word in CONTACT_NOTICE_WORDS):
-            errors.append(f'{README}: must state the source, legal basis and removal route for business contact data; the Claude directory refuses contact tools without them')
+            errors.append(f'{README}: must state the source, legal basis and working removal route (vitae.ai/data-removal and support@vitae.ai) for business contact data; the Claude directory refuses contact tools without them')
     for rel in sorted(present):
         path = folder / rel
         if path.suffix.lower() not in ALLOWED:
             errors.append(f'{FOLDER}/{rel}: file type the Claude directory refuses from unverified organizations')
-        elif path.suffix.lower() != '.png' and SCORING.search(path.read_text()):
-            errors.append(f'{FOLDER}/{rel}: mentions candidate scoring, ranking or screening, which the Claude directory refuses')
+        elif path.suffix.lower() != '.png':
+            content = path.read_text()
+            if SCORING.search(content):
+                errors.append(f'{FOLDER}/{rel}: mentions candidate scoring, ranking or screening, which the Claude directory refuses')
+            if rel != 'README.md' and REMOVED_DIRECTORY_TOOLS.search(content):
+                errors.append(f'{FOLDER}/{rel}: mentions a tool or action not exposed on the directory connector')
         if path.suffix.lower() in {'.json', '.yaml', '.yml'} and CREDENTIAL_READ.search(path.read_text()):
             errors.append(f'{FOLDER}/{rel}: reads a credential from the environment or a static header; the Claude directory refuses it (OAuth only, or a userConfig option with sensitive: true)')
     return errors
